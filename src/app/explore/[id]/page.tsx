@@ -485,8 +485,9 @@ export default async function ListingDetailPage({
               </div>
             )}
 
-            {/* Guest reviews */}
-            <div style={{ marginTop: 26 }}>
+            {/* Guest reviews — anchored at #reviews, which is where new-review
+                notifications to the host link. */}
+            <div id="reviews" style={{ marginTop: 26, scrollMarginTop: 24 }}>
               <h2 style={{ margin: '0 0 12px', fontSize: 19, fontWeight: 700, color: COLORS.ink }}>
                 {avgRating ? `★ ${avgRating} · ` : ''}
                 {reviews.length ? t('reviewsWithCount', { count: reviews.length }) : t('reviews')}

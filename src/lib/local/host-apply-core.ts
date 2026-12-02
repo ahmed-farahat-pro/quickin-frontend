@@ -35,7 +35,7 @@ export interface PayoutDraftLike {
   account_number: string
   swift_bic: string
   branch: string
-  instapay_address: string
+  instapay_phone: string
 }
 
 /** True when nothing but the method toggle has been touched. */

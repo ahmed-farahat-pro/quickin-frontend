@@ -11,6 +11,7 @@ import { useTranslations } from 'next-intl'
 import type { Listing } from '@/lib/types'
 import { approxLatLng } from '@/lib/geo'
 import { formatDisplayPrice } from '@/lib/currency/display'
+import { cardPrice } from '@/lib/card-price'
 import { useDisplayCurrency } from '@/components/providers/display-currency-provider'
 
 const FALLBACK_IMG =
@@ -118,7 +119,7 @@ function loadGoogleMaps(apiKey: string): Promise<GMapsApi> {
 // Same string as the list view's card, so switching between List and Map
 // doesn't switch currency with it.
 function priceLabel(listing: Listing, displayCurrency: string): string {
-  return formatDisplayPrice(listing.price_per_night, listing.currency, displayCurrency)
+  return formatDisplayPrice(cardPrice(listing), listing.currency, displayCurrency)
 }
 
 // Burgundy price-pill DOM node for an AdvancedMarkerElement.

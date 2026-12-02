@@ -15,6 +15,7 @@ import {
 } from 'lucide-react'
 import type { Listing } from '@/lib/types'
 import { formatDisplayPrice } from '@/lib/currency/display'
+import { cardPrice } from '@/lib/card-price'
 import { useDisplayCurrency } from '@/components/providers/display-currency-provider'
 import { DateRangePicker } from '@/components/ui/date-range-picker'
 import { PROPERTY_TYPES, iconForPropertyType } from '@/lib/property-types'
@@ -1069,7 +1070,8 @@ function ListingCard({
         )}
         <p style={{ margin: '12px 0 0', fontSize: 15, color: COLORS.ink }}>
           <span style={{ fontWeight: 700, color: COLORS.burgundy, fontSize: 17 }}>
-            {formatDisplayPrice(listing.price_per_night, listing.currency, displayCurrency)}
+            {/* The lowest night, not the base rate — see lib/card-price.ts. */}
+            {t('card.fromPrice', { price: formatDisplayPrice(cardPrice(listing), listing.currency, displayCurrency) })}
           </span>{' '}
           <span style={{ color: COLORS.muted }}>{t('card.perNight')}</span>
         </p>

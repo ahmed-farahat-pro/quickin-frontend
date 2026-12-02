@@ -1427,6 +1427,7 @@
     },
     "card": {
       "guestFavorite": "★ مفضّل لدى الضيوف",
+      "fromPrice": "من {price}",
       "perNight": "/ الليلة",
       "verifiedHost": "مضيف موثّق"
     },
@@ -2059,6 +2060,7 @@
     "countSaved": "{count, plural, zero {لا إقامات محفوظة.} one {إقامة محفوظة واحدة.} two {إقامتان محفوظتان.} few {# إقامات محفوظة.} many {# إقامة محفوظة.} other {# إقامة محفوظة.}}",
     "emptyHint": "اضغط على القلب في أي إقامة لحفظها لوقت لاحق.",
     "browseStays": "تصفّح الإقامات",
+    "fromPrice": "من {price}",
     "perNight": "/ الليلة",
     "emptyTitle": "لم تحفظ شيئًا بعد"
   },
@@ -2166,6 +2168,7 @@
       "emptySubtitle": "ستظهر طلبات قوائمك هنا.",
       "listingFallback": "قائمة",
       "guestFallback": "ضيف",
+      "guestPhone": "هاتف الضيف",
       "guestsCount": "{count, plural, zero {لا ضيوف} one {ضيف واحد} two {ضيفان} few {# ضيوف} many {# ضيفًا} other {# ضيف}}",
       "total": "الإجمالي",
       "status": {
@@ -2684,6 +2687,7 @@
     "stays": "{count, plural, one {إقامة واحدة} other {# إقامات}}",
     "guestReviews": "تقييمات الضيوف",
     "noListings": "لا توجد إقامات لهذا المضيف بعد.",
+    "fromPrice": "من {price}",
     "perNight": "لليلة",
     "reviewFor": "عن {title}",
     "guest": "ضيف",
@@ -2842,7 +2846,7 @@
       "swiftOptional": "كود السويفت (اختياري)",
       "branch": "الفرع",
       "branchOptional": "الفرع (اختياري)",
-      "instapayAddress": "عنوان إنستاباي",
+      "instapayPhone": "رقم هاتف إنستاباي",
       "updated": "آخر تحديث"
     },
     "placeholders": {
@@ -2852,10 +2856,10 @@
       "accountNumber": "رقم حسابك البنكي",
       "swift": "مثال: NBEGEGCX",
       "branch": "مثال: الزمالك",
-      "instapayAddress": "name@instapay"
+      "instapayPhone": "01012345678"
     },
     "bankHint": "أدخل رقم الآيبان أو رقم الحساب — أحدهما يكفي، وكلاهما أفضل.",
-    "instapayHint": "عنوانك على إنستاباي، مثل name@instapay أو name@banquemisr.",
+    "instapayHint": "رقم الموبايل المسجّل عليه حساب إنستاباي. سنستخدم الاسم الموجود في ملفك الشخصي.",
     "save": "حفظ وسيلة الاستلام",
     "update": "حفظ التغييرات",
     "saving": "جارٍ الحفظ…",
@@ -3262,5 +3266,32 @@
     "hostingTitle": "أخبرنا عن الاستضافة",
     "hostingHint": "يصل طلبك إلى فريقنا للمراجعة فور الانتهاء. يمكنك التصفح أثناء المراجعة.",
     "hostPending": "طلب الاستضافة قيد المراجعة."
+  },
+  "phoneCountry": {
+    "label": "رمز الدولة",
+    "search": "ابحث باسم الدولة أو الرمز",
+    "noResults": "لا توجد دولة تطابق «{query}»",
+    "trigger": "رمز الدولة: {country} {dial}. تغيير"
+  },
+  "profileCompletion": {
+    "title": "أكمل ملفك الشخصي",
+    "message": "يرجى إكمال بيانات ملفك الشخصي لمتابعة استخدام التطبيق. ستظل بعض الميزات غير متاحة حتى يتم تقديم جميع المعلومات المطلوبة.",
+    "loading": "جارٍ التحميل…",
+    "submit": "حفظ ومتابعة",
+    "submitting": "جارٍ الحفظ…",
+    "signOut": "تسجيل الخروج",
+    "escapeGuest": "رحلاتي",
+    "escapeHost": "حجوزاتي",
+    "cta": "إكمال الملف الشخصي",
+    "fields": {
+      "fullName": "الاسم الكامل"
+    },
+    "errors": {
+      "nameRequired": "أدخل اسمك الكامل",
+      "payoutRequired": "أضف الحساب الذي نرسل إليه أرباحك",
+      "tooLarge": "الصور كبيرة جدًا. يرجى اختيار صور أصغر.",
+      "failed": "تعذّر حفظ بياناتك. يرجى المحاولة مرة أخرى.",
+      "network": "خطأ في الشبكة. تحقق من اتصالك وحاول مرة أخرى."
+    }
   }
 }

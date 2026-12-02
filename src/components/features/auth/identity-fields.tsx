@@ -12,7 +12,8 @@ import { useRef, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { fileToCompressedDataUrl } from '@/lib/image'
 import { DOC_TYPES, type DocType } from '@/lib/local/host-verification-core'
-import { MAX_PHONE_CHARS, filterPhoneInput, normalizePhone } from '@/lib/local/phone-core'
+import { normalizePhone } from '@/lib/local/phone-core'
+import { PhoneCountryInput } from './phone-country-input'
 import {
   MAX_SIGNUP_ID_PHOTO_CHARS,
   PHONE_TAKEN_MESSAGE,
@@ -131,9 +132,13 @@ interface Props {
   disabled?: boolean
   /** Prefix for element ids, so two instances never collide. */
   idPrefix?: string
+  /** Render the phone field (default true). /complete-profile hides what is on file. */
+  showPhone?: boolean
+  /** Render the document fields (default true). */
+  showDocument?: boolean
 }
 
-export function IdentityFields({ value, onChange, errors, onClearError, disabled, idPrefix = 'identity' }: Props) {
+export function IdentityFields({ value, onChange, errors, onClearError, disabled, idPrefix = 'identity', showPhone = true, showDocument = true }: Props) {
   const t = useTranslations('signupIdentity')
   const frontRef = useRef<HTMLInputElement>(null)
   const backRef = useRef<HTMLInputElement>(null)
@@ -176,29 +181,27 @@ export function IdentityFields({ value, onChange, errors, onClearError, disabled
         {t('sectionHint')}
       </p>
 
-      <label style={wrap}>
-        <span style={labelText}>{t('fields.phone')}</span>
-        <input
+      {showPhone && (
+      <div style={wrap}>
+        <label htmlFor={`${idPrefix}-phone`} style={labelText}>{t('fields.phone')}</label>
+        <PhoneCountryInput
           id={`${idPrefix}-phone`}
-          type="tel"
-          inputMode="tel"
-          autoComplete="tel"
           required
-          maxLength={MAX_PHONE_CHARS}
           value={value.phone}
           disabled={disabled}
-          onChange={(e) => {
-            set('phone', filterPhoneInput(e.target.value))
+          onChange={(phone) => {
+            set('phone', phone)
             if (errors.phone) onClearError('phone')
           }}
-          aria-invalid={errors.phone ? true : undefined}
+          invalid={Boolean(errors.phone)}
           aria-describedby={errors.phone ? `${idPrefix}-phone-error` : undefined}
-          placeholder={t('fields.phonePlaceholder')}
-          dir="ltr"
-          style={inputFor(Boolean(errors.phone))}
+          fieldStyle={baseInput}
         />
         <FieldError id={`${idPrefix}-phone-error`} text={errors.phone} />
-      </label>
+      </div>
+      )}
+
+      {showDocument && (<>
 
       <label style={wrap}>
         <span style={labelText}>{t('fields.docType')}</span>
@@ -329,6 +332,7 @@ export function IdentityFields({ value, onChange, errors, onClearError, disabled
           {t('photo.hint')}
         </p>
       </div>
+      </>)}
     </fieldset>
   )
 }

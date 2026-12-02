@@ -26,6 +26,10 @@ export interface Listing {
   /** Guest projection: commission-inclusive. Host projection: the host's raw
    *  price. See LISTING_COLS vs LISTING_COLS_HOST. */
   price_per_night: number
+  /** Search/wishlist reads only: the lowest guest nightly price over the searched
+   *  stay or the next 12 months, which cards print as "From X / night". Read it
+   *  through cardPrice(), which falls back to price_per_night. */
+  from_price?: number
   weekend_price: number | null
   /** Seasonal per-month nightly rates, month "1".."12" → price. The rung of the
    *  ladder under the weekend rate; a month with no entry uses price_per_night.

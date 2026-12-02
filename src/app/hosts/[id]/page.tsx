@@ -13,6 +13,7 @@ import { backendFetchOr } from '@/lib/backend'
 import { notFound } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
 import { formatPrice } from '@/lib/utils'
+import { cardPrice } from '@/lib/card-price'
 
 export const dynamic = 'force-dynamic'
 
@@ -77,7 +78,8 @@ async function loadHostProfile(id: string): Promise<HostProfile | null> {
     id: l.id,
     title: l.title,
     location: l.location ?? null,
-    price_per_night: l.price_per_night,
+    // The card's "From" figure — the lowest night, not the base rate.
+    price_per_night: cardPrice(l),
     currency: l.currency,
     // Photos live in Blob and arrive as `listing_images`, ordered — same mapping
     // /explore uses for its cards.
@@ -273,7 +275,7 @@ export default async function HostProfilePage({
                     )}
                     <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 8, marginTop: 10 }}>
                       <span style={{ fontSize: 15, color: COLORS.ink }}>
-                        <span style={{ fontWeight: 700, color: COLORS.burgundy, fontSize: 16.5 }}>{formatPrice(l.price_per_night, l.currency)}</span>{' '}
+                        <span style={{ fontWeight: 700, color: COLORS.burgundy, fontSize: 16.5 }}>{t('fromPrice', { price: formatPrice(l.price_per_night, l.currency) })}</span>{' '}
                         <span style={{ color: COLORS.muted, fontSize: 13 }}>{t('perNight')}</span>
                       </span>
                       {l.rating != null && l.rating_count > 0 && (

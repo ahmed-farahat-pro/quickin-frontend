@@ -177,7 +177,8 @@ export interface PayoutDraft {
   account_number: string
   swift_bic: string
   branch: string
-  instapay_address: string
+  /** The mobile number the InstaPay account is registered to. */
+  instapay_phone: string
 }
 
 /** A form seeded from what is saved (or empty). A retired method (a wallet saved
@@ -193,7 +194,7 @@ export function draftFromView(v: PayoutMethodView | null): PayoutDraft {
     account_number: isBank ? v.account_number : '',
     swift_bic: isBank ? v.swift_bic : '',
     branch: isBank ? v.branch : '',
-    instapay_address: v?.method === 'instapay' ? v.account_ref : '',
+    instapay_phone: v?.method === 'instapay' ? v.account_ref : '',
   }
 }
 
@@ -232,7 +233,7 @@ export function PayoutSummary({ saved }: { saved: PayoutMethodView }) {
         {saved.display}
       </div>
 
-      <PreviewRow label={t('fields.accountName')} value={saved.account_name} />
+      {saved.method !== 'instapay' && <PreviewRow label={t('fields.accountName')} value={saved.account_name} />}
       {saved.method === 'bank_account' && saved.bank_name && (
         <PreviewRow label={t('fields.bank')} value={saved.bank_name} />
       )}
@@ -283,23 +284,24 @@ export function PayoutFields({
         labelFor={(m: PayoutMethod) => t(`methods.${m}`)}
       />
 
-      <div style={{ marginBottom: 16 }}>
-        <label htmlFor="payout-name" style={labelStyle}>
-          {t('fields.accountName')}
-        </label>
-        <input
-          id="payout-name"
-          type="text"
-          value={value.account_name}
-          onChange={set('account_name')}
-          placeholder={t('placeholders.accountName')}
-          autoComplete="name"
-          style={inputStyle}
-        />
-      </div>
-
       {value.method === 'bank_account' && (
         <>
+          {/* InstaPay asks for no name — the server uses the profile's. */}
+          <div style={{ marginBottom: 16 }}>
+            <label htmlFor="payout-name" style={labelStyle}>
+              {t('fields.accountName')}
+            </label>
+            <input
+              id="payout-name"
+              type="text"
+              value={value.account_name}
+              onChange={set('account_name')}
+              placeholder={t('placeholders.accountName')}
+              autoComplete="name"
+              style={inputStyle}
+            />
+          </div>
+
           <div style={{ marginBottom: 16 }}>
             <label htmlFor="payout-bank" style={labelStyle}>
               {t('fields.bank')}
@@ -388,17 +390,17 @@ export function PayoutFields({
       {value.method === 'instapay' && (
         <div style={{ marginBottom: 16 }}>
           <label htmlFor="payout-instapay" style={labelStyle}>
-            {t('fields.instapayAddress')}
+            {t('fields.instapayPhone')}
           </label>
           <input
             id="payout-instapay"
-            type="text"
-            value={value.instapay_address}
-            onChange={set('instapay_address')}
-            placeholder={t('placeholders.instapayAddress')}
-            autoCapitalize="none"
-            autoCorrect="off"
-            spellCheck={false}
+            type="tel"
+            value={value.instapay_phone}
+            onChange={set('instapay_phone')}
+            placeholder={t('placeholders.instapayPhone')}
+            inputMode="tel"
+            autoComplete="tel"
+            dir="ltr"
             style={inputStyle}
           />
           <p style={{ margin: '6px 0 0', fontSize: 12.5, color: C.muted, lineHeight: 1.5 }}>

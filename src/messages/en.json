@@ -1427,6 +1427,7 @@
     },
     "card": {
       "guestFavorite": "★ Guest favorite",
+      "fromPrice": "From {price}",
       "perNight": "/ night",
       "verifiedHost": "Verified host"
     },
@@ -2059,6 +2060,7 @@
     "countSaved": "{count, plural, one {# saved stay.} other {# saved stays.}}",
     "emptyHint": "Tap the heart on any stay to save it for later.",
     "browseStays": "Browse stays",
+    "fromPrice": "From {price}",
     "perNight": "/ night",
     "emptyTitle": "Nothing saved yet"
   },
@@ -2166,6 +2168,7 @@
       "emptySubtitle": "Requests for your listings will show up here.",
       "listingFallback": "Listing",
       "guestFallback": "A guest",
+      "guestPhone": "Guest phone",
       "guestsCount": "{count, plural, one {# guest} other {# guests}}",
       "total": "total",
       "status": {
@@ -2684,6 +2687,7 @@
     "stays": "{count, plural, one {# stay} other {# stays}}",
     "guestReviews": "Guest reviews",
     "noListings": "This host has no stays yet.",
+    "fromPrice": "From {price}",
     "perNight": "per night",
     "reviewFor": "For {title}",
     "guest": "Guest",
@@ -2842,7 +2846,7 @@
       "swiftOptional": "SWIFT / BIC (optional)",
       "branch": "Branch",
       "branchOptional": "Branch (optional)",
-      "instapayAddress": "InstaPay address",
+      "instapayPhone": "InstaPay phone number",
       "updated": "Last updated"
     },
     "placeholders": {
@@ -2852,10 +2856,10 @@
       "accountNumber": "Your bank account number",
       "swift": "e.g. NBEGEGCX",
       "branch": "e.g. Zamalek",
-      "instapayAddress": "name@instapay"
+      "instapayPhone": "01012345678"
     },
     "bankHint": "Enter your IBAN or your account number — either one is enough, and both is better.",
-    "instapayHint": "Your InstaPay address, for example name@instapay or name@banquemisr.",
+    "instapayHint": "The mobile number your InstaPay account is registered to. We use the name on your profile.",
     "save": "Save payout method",
     "update": "Save changes",
     "saving": "Saving…",
@@ -3262,5 +3266,32 @@
     "hostingTitle": "Tell us about your hosting",
     "hostingHint": "Your application goes to our team for review as soon as you finish. You can explore while it's reviewed.",
     "hostPending": "Your host application is under review."
+  },
+  "phoneCountry": {
+    "label": "Country code",
+    "search": "Search country or code",
+    "noResults": "No country matches “{query}”",
+    "trigger": "Country code: {country} {dial}. Change"
+  },
+  "profileCompletion": {
+    "title": "Complete your profile",
+    "message": "Please complete your profile information to continue using the application. Some features will remain unavailable until all required information is provided.",
+    "loading": "Loading…",
+    "submit": "Save and continue",
+    "submitting": "Saving…",
+    "signOut": "Sign out",
+    "escapeGuest": "My trips",
+    "escapeHost": "My reservations",
+    "cta": "Complete profile",
+    "fields": {
+      "fullName": "Full name"
+    },
+    "errors": {
+      "nameRequired": "Enter your full name",
+      "payoutRequired": "Add where we should send your earnings",
+      "tooLarge": "Those photos are too large. Please choose smaller ones.",
+      "failed": "We couldn’t save your details. Please try again.",
+      "network": "Network error. Please check your connection and try again."
+    }
   }
 }

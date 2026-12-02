@@ -1,7 +1,8 @@
 'use client'
 
 // Holds an account that still owes its phone + identity document on the
-// "Complete your account" page.
+// "Complete your account" page — and (2026-12-02) any account missing mandatory
+// profile information on "Complete your profile".
 //
 // Only a first Google sign-in can get here (the email signup form collects both
 // before the account exists), and the backend reports it as
@@ -14,8 +15,9 @@ import { usePathname, useRouter } from 'next/navigation'
 import { locales } from '@/i18n/config'
 import {
   COMPLETE_ACCOUNT_PATH,
+  completionPath,
   isIdentityGateExempt,
-  needsAccountCompletion,
+  isProfileGateExempt,
 } from '@/lib/local/signup-identity-ui-core'
 
 /** The signed-in user as /api/auth/me returns it, or null. */
@@ -61,11 +63,17 @@ export function IdentityGate() {
     // complete (or signed out) the cached answer stands for the page load.
     loadMe(owes).then((u) => {
       if (!live) return
-      const needs = needsAccountCompletion(u)
-      setOwes(needs)
-      if (needs && !isIdentityGateExempt(pathname || '/', locales)) {
-        router.replace(COMPLETE_ACCOUNT_PATH)
-      }
+      // A new Google account owes the whole identity flow (/complete-account);
+      // any other account missing mandatory profile information is held on
+      // /complete-profile, but may still reach its trips, payments and host
+      // reservations so work already in flight keeps running.
+      const target = completionPath(u)
+      setOwes(target !== null)
+      const path = pathname || '/'
+      const exempt = target === COMPLETE_ACCOUNT_PATH
+        ? isIdentityGateExempt(path, locales)
+        : isProfileGateExempt(path, locales)
+      if (target && !exempt) router.replace(target)
     })
     return () => { live = false }
     // `owes` is read, not tracked: the pathname change is what re-runs this.

@@ -16,6 +16,7 @@ import { useMe } from '@/components/features/auth/identity-gate'
 import { IdentityRejectedNotice } from '@/components/features/auth/identity-rejected-notice'
 import {
   COMPLETE_ACCOUNT_PATH,
+  COMPLETE_PROFILE_PATH,
   bookingIdentityBlock,
   isIdentityRejected,
   readIdentityState,
@@ -48,7 +49,7 @@ type Status =
   | { kind: 'error'; message: string }
   // Refused for the account's identity (403 + code): no phone/ID yet, or the ID
   // was rejected. Each has its own way forward, so neither is a plain error.
-  | { kind: 'identityIncomplete' }
+  | { kind: 'identityIncomplete'; href: string; profile?: boolean }
   | { kind: 'identityRejected'; message: string }
   | { kind: 'success'; nights: number; total: number }
 
@@ -85,6 +86,7 @@ export default function ReservePanel({
   const t = useTranslations('listingPage')
   const tc = useTranslations('currency')
   const ti = useTranslations('signupIdentity')
+  const tp = useTranslations('profileCompletion')
   const { currency: displayCurrency } = useDisplayCurrency()
   // A rejected ID blocks booking until it is replaced — say so before the guest
   // picks dates rather than after they press Reserve.
@@ -237,7 +239,11 @@ export default function ReservePanel({
       // Switch on the code, never the message.
       const block = bookingIdentityBlock(res.status, data)
       if (block?.kind === 'incomplete') {
-        setStatus({ kind: 'identityIncomplete' })
+        setStatus({ kind: 'identityIncomplete', href: COMPLETE_ACCOUNT_PATH })
+        return
+      }
+      if (block?.kind === 'profile') {
+        setStatus({ kind: 'identityIncomplete', href: COMPLETE_PROFILE_PATH, profile: true })
         return
       }
       if (block?.kind === 'rejected') {
@@ -505,9 +511,9 @@ export default function ReservePanel({
             color: COLORS.ink,
           }}
         >
-          {ti('booking.incomplete')}{' '}
+          {status.profile ? tp('message') : ti('booking.incomplete')}{' '}
           <a
-            href={COMPLETE_ACCOUNT_PATH}
+            href={status.href}
             style={{ color: COLORS.burgundy, fontWeight: 700, textDecoration: 'none' }}
           >
             {ti('booking.completeCta')}

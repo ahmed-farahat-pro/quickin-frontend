@@ -78,7 +78,9 @@ export function needsAccountCompletion(user: unknown): boolean {
 /** True when a rejected document must be replaced before the next booking. */
 export function isIdentityRejected(user: unknown): boolean {
   const s = readIdentityState(user)
-  return s.identity_required && s.verification_status === 'rejected'
+  // Since 2026-12-02 a rejected ID blocks booking for every account, not only
+  // post-cutover ones (profile-completion-core on the backend).
+  return s.verification_status === 'rejected'
 }
 
 /**
@@ -93,9 +95,67 @@ export function selfieRequiredForIdUpload(user: unknown): boolean {
   return !readIdentityState(user).identity_required
 }
 
+// ---- Profile completion (every account, 2026-12-02) -------------------------
+// quickin-backend `profile-completion-core.ts`: whenever an account was created,
+// it must have a full name, phone, an ID on file and — approved hosts only — a
+// payout destination. /api/auth/me carries `profile_complete` + `profile_missing`.
+// An incomplete profile is held on /complete-profile (only the missing fields),
+// with a way out to its existing bookings; the API refuses booking, listing
+// create/republish, comments and host applications with `403 { code:
+// 'profile_incomplete', missing }` regardless.
+
+/** Where an account that owes mandatory profile information is held. */
+export const COMPLETE_PROFILE_PATH = '/complete-profile'
+
+export type ProfileField = 'full_name' | 'phone' | 'id_document' | 'payout'
+export const PROFILE_FIELDS: readonly ProfileField[] = ['full_name', 'phone', 'id_document', 'payout']
+
+/** True only when the backend says this account's profile is incomplete. Absent
+ *  (an older backend) reads as complete, so a missing field never locks anyone out. */
+export function needsProfileCompletion(user: unknown): boolean {
+  if (!user || typeof user !== 'object') return false
+  return (user as Record<string, unknown>).profile_complete === false
+}
+
+/** The missing fields, in form order, keeping only the ones this client knows. */
+export function profileMissing(user: unknown): ProfileField[] {
+  if (!user || typeof user !== 'object') return []
+  const raw = (user as Record<string, unknown>).profile_missing
+  const list = Array.isArray(raw) ? raw : []
+  return PROFILE_FIELDS.filter((f) => list.includes(f))
+}
+
+/** Where the gate holds this user, or null when nothing is owed. The Google
+ *  "Complete your account" flow (role + identity) wins over the profile one. */
+export function completionPath(user: unknown): string | null {
+  if (needsAccountCompletion(user)) return COMPLETE_ACCOUNT_PATH
+  if (needsProfileCompletion(user)) return COMPLETE_PROFILE_PATH
+  return null
+}
+
+/** Was this response the profile-completion refusal? Switches on `code` only. */
+export function isProfileIncompleteResponse(httpStatus: number, body: unknown): boolean {
+  return httpStatus === 403 && !!body && typeof body === 'object'
+    && (body as Record<string, unknown>).code === 'profile_incomplete'
+}
+
+/** Pages an incomplete PROFILE may still open so work already in flight keeps
+ *  running: its trips, paying for them, and the host dashboard's reservations
+ *  (exact `/host` — /host/new and /host/apply stay gated). */
+const PROFILE_GATE_EXTRA_PREFIXES = ['/reservations', '/pay', '/stay']
+const PROFILE_GATE_EXTRA_EXACT = ['/host']
+
+export function isProfileGateExempt(pathname: string, locales: readonly string[]): boolean {
+  if (isIdentityGateExempt(pathname, locales)) return true
+  const path = stripLocale(pathname || '/', locales)
+  if (path === COMPLETE_PROFILE_PATH || path.startsWith(`${COMPLETE_PROFILE_PATH}/`)) return true
+  if (PROFILE_GATE_EXTRA_EXACT.includes(path)) return true
+  return PROFILE_GATE_EXTRA_PREFIXES.some((p) => path === p || path.startsWith(`${p}/`))
+}
+
 /** Where to send someone who has just signed in or signed up. */
 export function postAuthPath(user: unknown, fallback = '/explore'): string {
-  return needsAccountCompletion(user) ? COMPLETE_ACCOUNT_PATH : fallback
+  return completionPath(user) ?? fallback
 }
 
 /** Pages an account that owes its identity may still open: the completion page
@@ -178,6 +238,7 @@ export function identityFieldErrors(fields: unknown): Partial<Record<IdentityFie
 
 export type BookingIdentityBlock =
   | { kind: 'incomplete' }
+  | { kind: 'profile' }
   | { kind: 'rejected'; message: string }
 
 /**
@@ -188,6 +249,7 @@ export function bookingIdentityBlock(httpStatus: number, body: unknown): Booking
   if (httpStatus !== 403 || !body || typeof body !== 'object') return null
   const b = body as Record<string, unknown>
   if (b.code === 'identity_incomplete') return { kind: 'incomplete' }
+  if (b.code === 'profile_incomplete') return { kind: 'profile' }
   if (b.code === 'identity_rejected') {
     return { kind: 'rejected', message: typeof b.error === 'string' ? b.error : '' }
   }

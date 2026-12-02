@@ -9,6 +9,7 @@ import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
 import { formatDisplayPrice } from '@/lib/currency/display'
+import { cardPrice } from '@/lib/card-price'
 import { getRequestCurrency } from '@/lib/currency/request-currency'
 import WishlistButton from '@/app/explore/wishlist-button'
 
@@ -272,7 +273,7 @@ export default async function SavedPage() {
                       color: COLORS.burgundy,
                     }}
                   >
-                    {formatDisplayPrice(listing.price_per_night, listing.currency, displayCurrency)}
+                    {t('fromPrice', { price: formatDisplayPrice(cardPrice(listing), listing.currency, displayCurrency) })}
                     <span
                       style={{
                         fontWeight: 500,

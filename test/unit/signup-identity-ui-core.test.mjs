@@ -65,10 +65,9 @@ describe('needsAccountCompletion / postAuthPath', () => {
 })
 
 describe('isIdentityRejected', () => {
-  test('needs both the requirement and a rejection', () => {
+  test('any rejected account is stopped (every account since 2026-12-02)', () => {
     assert.equal(isIdentityRejected({ identity_required: true, verification_status: 'rejected' }), true)
-    // An account from before the cutover is never stopped by this feature.
-    assert.equal(isIdentityRejected({ identity_required: false, verification_status: 'rejected' }), false)
+    assert.equal(isIdentityRejected({ identity_required: false, verification_status: 'rejected' }), true)
     assert.equal(isIdentityRejected({ identity_required: true, verification_status: 'pending' }), false)
   })
 })
@@ -150,5 +149,55 @@ describe('selfieRequiredForIdUpload', () => {
   })
   test('not asked while the user is still loading', () => {
     assert.equal(selfieRequiredForIdUpload(undefined), false)
+  })
+})
+
+// ---- Profile completion (every account, 2026-12-02) -------------------------
+import {
+  COMPLETE_PROFILE_PATH,
+  completionPath,
+  isProfileGateExempt,
+  isProfileIncompleteResponse,
+  needsProfileCompletion,
+  profileMissing,
+  bookingIdentityBlock as bookingBlock,
+} from '../../src/lib/local/signup-identity-ui-core.ts'
+
+describe('profile completion', () => {
+  const L = ['en', 'ar', 'fr', 'es']
+
+  test('only an explicit false needs completion — an older backend locks nobody out', () => {
+    assert.equal(needsProfileCompletion({ profile_complete: false }), true)
+    assert.equal(needsProfileCompletion({ profile_complete: true }), false)
+    assert.equal(needsProfileCompletion({}), false)
+    assert.equal(needsProfileCompletion(null), false)
+  })
+
+  test('missing fields come back in form order, unknown ones dropped', () => {
+    assert.deepEqual(profileMissing({ profile_missing: ['payout', 'weird', 'phone', 'full_name'] }), ['full_name', 'phone', 'payout'])
+    assert.deepEqual(profileMissing({}), [])
+  })
+
+  test('the Google identity flow wins over the profile one', () => {
+    assert.equal(completionPath({ identity_complete: false, profile_complete: false }), COMPLETE_ACCOUNT_PATH)
+    assert.equal(completionPath({ identity_complete: true, profile_complete: false }), COMPLETE_PROFILE_PATH)
+    assert.equal(completionPath({ identity_complete: true, profile_complete: true }), null)
+    assert.equal(postAuthPath({ profile_complete: false }), COMPLETE_PROFILE_PATH)
+  })
+
+  test('in-flight work stays reachable; new actions do not', () => {
+    for (const p of ['/complete-profile', '/en/reservations', '/pay/abc', '/host', '/ar/host', '/login', '/stay/1']) {
+      assert.equal(isProfileGateExempt(p, L), true, p)
+    }
+    for (const p of ['/explore', '/explore/1', '/host/new', '/host/apply', '/account', '/saved']) {
+      assert.equal(isProfileGateExempt(p, L), false, p)
+    }
+  })
+
+  test('the API refusal is recognised by code only', () => {
+    assert.equal(isProfileIncompleteResponse(403, { code: 'profile_incomplete' }), true)
+    assert.equal(isProfileIncompleteResponse(403, { error: 'profile_incomplete' }), false)
+    assert.equal(isProfileIncompleteResponse(400, { code: 'profile_incomplete' }), false)
+    assert.deepEqual(bookingBlock(403, { code: 'profile_incomplete' }), { kind: 'profile' })
   })
 })

@@ -1427,6 +1427,7 @@
     },
     "card": {
       "guestFavorite": "★ Coup de cœur voyageurs",
+      "fromPrice": "À partir de {price}",
       "perNight": "/ nuit",
       "verifiedHost": "Hôte vérifié"
     },
@@ -2059,6 +2060,7 @@
     "countSaved": "{count, plural, one {# séjour enregistré.} other {# séjours enregistrés.}}",
     "emptyHint": "Touchez le cœur sur un séjour pour l’enregistrer pour plus tard.",
     "browseStays": "Parcourir les séjours",
+    "fromPrice": "À partir de {price}",
     "perNight": "/ nuit",
     "emptyTitle": "Rien d'enregistré pour l'instant"
   },
@@ -2166,6 +2168,7 @@
       "emptySubtitle": "Les demandes pour vos annonces apparaîtront ici.",
       "listingFallback": "Annonce",
       "guestFallback": "Un voyageur",
+      "guestPhone": "Téléphone du voyageur",
       "guestsCount": "{count, plural, one {# voyageur} other {# voyageurs}}",
       "total": "total",
       "status": {
@@ -2684,6 +2687,7 @@
     "stays": "{count, plural, one {# séjour} other {# séjours}}",
     "guestReviews": "Avis des voyageurs",
     "noListings": "Cet hôte n'a pas encore de séjours.",
+    "fromPrice": "À partir de {price}",
     "perNight": "par nuit",
     "reviewFor": "Pour {title}",
     "guest": "Voyageur",
@@ -2842,7 +2846,7 @@
       "swiftOptional": "SWIFT / BIC (facultatif)",
       "branch": "Agence",
       "branchOptional": "Agence (facultatif)",
-      "instapayAddress": "Adresse InstaPay",
+      "instapayPhone": "Téléphone InstaPay",
       "updated": "Dernière mise à jour"
     },
     "placeholders": {
@@ -2852,10 +2856,10 @@
       "accountNumber": "Votre numéro de compte bancaire",
       "swift": "ex. NBEGEGCX",
       "branch": "ex. Zamalek",
-      "instapayAddress": "nom@instapay"
+      "instapayPhone": "01012345678"
     },
     "bankHint": "Saisissez votre IBAN ou votre numéro de compte — l’un suffit, les deux valent mieux.",
-    "instapayHint": "Votre adresse InstaPay, par exemple nom@instapay ou nom@banquemisr.",
+    "instapayHint": "Le numéro de mobile associé à votre compte InstaPay. Nous utilisons le nom de votre profil.",
     "save": "Enregistrer le moyen de versement",
     "update": "Enregistrer les modifications",
     "saving": "Enregistrement…",
@@ -3262,5 +3266,32 @@
     "hostingTitle": "Parlez-nous de votre hébergement",
     "hostingHint": "Votre demande part en vérification dès que vous terminez. Vous pouvez explorer pendant ce temps.",
     "hostPending": "Votre demande d'hôte est en cours d'examen."
+  },
+  "phoneCountry": {
+    "label": "Indicatif du pays",
+    "search": "Rechercher un pays ou un indicatif",
+    "noResults": "Aucun pays ne correspond à « {query} »",
+    "trigger": "Indicatif : {country} {dial}. Modifier"
+  },
+  "profileCompletion": {
+    "title": "Complétez votre profil",
+    "message": "Veuillez compléter les informations de votre profil pour continuer à utiliser l’application. Certaines fonctionnalités resteront indisponibles tant que toutes les informations requises ne seront pas fournies.",
+    "loading": "Chargement…",
+    "submit": "Enregistrer et continuer",
+    "submitting": "Enregistrement…",
+    "signOut": "Se déconnecter",
+    "escapeGuest": "Mes voyages",
+    "escapeHost": "Mes réservations",
+    "cta": "Compléter le profil",
+    "fields": {
+      "fullName": "Nom complet"
+    },
+    "errors": {
+      "nameRequired": "Saisissez votre nom complet",
+      "payoutRequired": "Indiquez où nous devons verser vos revenus",
+      "tooLarge": "Ces photos sont trop lourdes. Choisissez-en de plus petites.",
+      "failed": "Impossible d’enregistrer vos informations. Réessayez.",
+      "network": "Erreur réseau. Vérifiez votre connexion et réessayez."
+    }
   }
 }

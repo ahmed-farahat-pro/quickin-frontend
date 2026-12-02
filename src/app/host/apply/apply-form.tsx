@@ -19,7 +19,8 @@ import {
   type DocType,
   type VerificationStatus,
 } from '@/lib/local/host-verification-core'
-import { MAX_PHONE_CHARS, filterPhoneInput, isValidPhone } from '@/lib/local/phone-core'
+import { isValidPhone } from '@/lib/local/phone-core'
+import { PhoneCountryInput } from '@/components/features/auth/phone-country-input'
 import { checkName } from '@/lib/local/name-policy'
 import {
   APPLY_FIELD_ERROR_KEYS,
@@ -420,19 +421,12 @@ export function ApplyForm({
           <label style={label} htmlFor="apply-phone">
             {t('fields.phone')} <span style={{ color: C.burgundy }}>*</span>
           </label>
-          <input
+          <PhoneCountryInput
             id="apply-phone"
-            style={input}
-            type="tel"
-            inputMode="tel"
-            maxLength={MAX_PHONE_CHARS}
+            fieldStyle={input}
             value={phone}
-            // Letters are dropped as they are typed rather than reported on submit:
-            // `type="tel"` is a keyboard hint, not a filter, so a browser will
-            // happily hold a word in it.
-            onChange={(e) => setPhone(filterPhoneInput(e.target.value))}
-            placeholder={t('placeholders.phone')}
-            autoComplete="tel"
+            onChange={setPhone}
+            invalid={Boolean(fieldErrors.phone)}
             required
           />
           <FieldError text={fieldErrors.phone} />

@@ -16,7 +16,8 @@ import { checkPassword } from '@/lib/local/password-policy'
 import { checkName } from '@/lib/local/name-policy'
 import PasswordChecklist from '@/components/features/auth/password-checklist'
 import PasswordEyeToggle from '@/components/features/auth/password-eye-toggle'
-import { MAX_PHONE_CHARS, filterPhoneInput, isValidPhone } from '@/lib/local/phone-core'
+import { isValidPhone } from '@/lib/local/phone-core'
+import { PhoneCountryInput } from '@/components/features/auth/phone-country-input'
 import {
   MAX_AGE,
   MAX_BIO_LENGTH,
@@ -406,20 +407,13 @@ export function AccountForms({
               <span style={optionalStyle}>{t('profile.optional')}</span>
             )}
           </label>
-          <input
+          <PhoneCountryInput
             id="acct-phone"
-            type="tel"
+            fieldStyle={inputStyle}
             value={phone}
-            // Filtered on every keystroke, the same as /host/apply: a letter
-            // never appears in the field at all, which is quieter than typing a
-            // word and being told about it on save.
-            onChange={(e) => setPhone(filterPhoneInput(e.target.value))}
-            placeholder={t('profile.phonePlaceholder')}
-            autoComplete="tel"
-            maxLength={MAX_PHONE_CHARS}
-            aria-required={phoneRequired || undefined}
+            onChange={setPhone}
+            invalid={Boolean(fieldErrors.phone)}
             aria-describedby="acct-phone-help"
-            style={inputStyle}
           />
           <FieldError text={fieldErrors.phone} />
           <p id="acct-phone-help" style={{ margin: '6px 0 0', fontSize: 12.5, color: C.muted }}>

@@ -22,9 +22,9 @@ const emptyPayout = {
   account_number: '',
   swift_bic: '',
   branch: '',
-  instapay_address: '',
+  instapay_phone: '',
 }
-const instapay = { ...emptyPayout, method: 'instapay', account_name: 'Kareem', instapay_address: 'k@instapay' }
+const instapay = { ...emptyPayout, method: 'instapay', instapay_phone: '01012345678' }
 
 const base = {
   ask: [],

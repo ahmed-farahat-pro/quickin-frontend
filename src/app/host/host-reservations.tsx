@@ -42,6 +42,10 @@ interface HostBooking {
   created_at: string
   /** The guest's full name. Host-only, and null when their account is gone. */
   guest_name: string | null
+  /** The guest's phone. The backend releases it only once the booking is
+   *  confirmed/completed (host-contact-core → GUEST_PHONE_VISIBLE_SQL), so it is
+   *  null on every pending request. Render it when present — never re-derive. */
+  guest_phone?: string | null
   /** The listing's name. `listing_title` was the pre-merge alias and is no longer
    *  sent; it stays in the union so a row from either shape still renders. */
   title?: string
@@ -394,6 +398,18 @@ export function HostReservations() {
                 <p style={{ margin: '8px 0 0', fontSize: 14, color: C.ink }}>
                   {fmtDate(b.check_in, locale)} → {fmtDate(b.check_out, locale)}
                 </p>
+                {b.guest_phone && (
+                  <p style={{ margin: '6px 0 0', fontSize: 14, color: C.muted }}>
+                    {t('guestPhone')}:{' '}
+                    <a
+                      href={`tel:${b.guest_phone.replace(/[^\d+]/g, '')}`}
+                      dir="ltr"
+                      style={{ color: C.burgundy, fontWeight: 700, textDecoration: 'none' }}
+                    >
+                      {b.guest_phone}
+                    </a>
+                  </p>
+                )}
               </div>
               <div style={{ textAlign: 'right' }}>
                 <span
