@@ -1489,6 +1489,8 @@
     "photoAlt": "صورة {title} رقم {index}",
     "guestFavorite": "المفضّل لدى الضيوف",
     "specs": {
+      "checkIn": "تسجيل الوصول",
+      "checkOut": "تسجيل المغادرة",
       "guests": "الضيوف",
       "bedrooms": "غرف النوم",
       "beds": "الأسرّة",
@@ -1737,6 +1739,7 @@
     }
   },
   "reservationsLocal": {
+    "checkTimes": "الوصول من {checkIn} · المغادرة حتى {checkOut}",
     "meta": {
       "title": "حجوزاتي",
       "description": "اعرض حجوزات إقامتك القادمة على Quick In وأدِرها. كل حجوزات الإقامات البوتيكية في مكان واحد.",
@@ -2216,6 +2219,8 @@
       "title": "إنشاء قائمة",
       "subtitle": "أخبر الضيوف عن مساحتك. يمكنك تعديل التفاصيل في أي وقت.",
       "fields": {
+        "checkInTime": "وقت تسجيل الوصول",
+        "checkOutTime": "وقت تسجيل المغادرة",
         "title": "العنوان",
         "description": "الوصف",
         "location": "الموقع",
@@ -2274,6 +2279,7 @@
       "partialDoc": "لم يتم تحميل مستند الملكية — أعد إرساله من إعلانك.",
       "partialLink": "تعديل الإعلان",
       "errors": {
+        "checkTimeInvalid": "حدّد وقتًا صحيحًا لتسجيل الوصول والمغادرة.",
         "title": {
           "required": "يرجى إعطاء قائمتك عنوانًا.",
           "letters": "يرجى وصف قائمتك بالكلمات — لا يمكن أن يتكوّن العنوان من رموز أو أرقام فقط.",
@@ -2313,7 +2319,7 @@
         },
         "invalidImageUrl": "لا يبدو رابط الصورة هذا رابطًا صالحًا: {url}",
         "createFailed": "تعذّر إنشاء القائمة",
-        "tooManyPhotos": "يمكنك رفع حتى {max} صور.",
+        "tooManyPhotos": "يمكنك رفع حتى {max} صورة.",
         "photoFailed": "تعذّرت معالجة الصورة. جرّب صورة أخرى.",
         "monthPrice": {
           "notANumber": "يجب أن يكون سعر {month} رقمًا. اتركه فارغًا لاستخدام سعر الليلة المعتاد.",
@@ -2344,7 +2350,7 @@
       },
       "photosCta": "إضافة صور",
       "photosProcessing": "جارٍ المعالجة…",
-      "photosCount": "{count} من {max} صور",
+      "photosCount": "{count} من {max} صورة",
       "photosCover": "الغلاف",
       "photosRemove": "حذف الصورة",
       "locating": "جارٍ التحديد على الخريطة…",

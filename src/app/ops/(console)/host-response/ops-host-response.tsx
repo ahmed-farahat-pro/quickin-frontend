@@ -15,6 +15,7 @@ import {
   closedReasonLabel,
   type ListFilter,
 } from '@/lib/local/host-response-alerts-core'
+import { PhoneCountryTag } from '@/components/features/phone/phone-country-tag'
 
 type HostAlert = {
   id: string
@@ -170,7 +171,12 @@ export function OpsHostResponse({ initial }: { initial: HostAlert[] }) {
                     <td style={td}>
                       <div style={{ fontWeight: 700 }}>{a.host_name || '—'}</div>
                       <div style={{ fontSize: 12, color: COLORS.muted }}>
-                        {a.host_phone ? <a href={`tel:${a.host_phone}`}>{a.host_phone}</a> : null}
+                        {a.host_phone ? (
+                          <>
+                            <PhoneCountryTag phone={a.host_phone} locale="en" />
+                            <a href={`tel:${a.host_phone}`}>{a.host_phone}</a>
+                          </>
+                        ) : null}
                         {a.host_phone && a.host_email ? ' · ' : null}
                         {a.host_email ? <a href={`mailto:${a.host_email}`}>{a.host_email}</a> : null}
                       </div>

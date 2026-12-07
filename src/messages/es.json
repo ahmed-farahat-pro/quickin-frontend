@@ -1489,6 +1489,8 @@
     "photoAlt": "{title} foto {index}",
     "guestFavorite": "Favorito de los huéspedes",
     "specs": {
+      "checkIn": "Entrada",
+      "checkOut": "Salida",
       "guests": "Huéspedes",
       "bedrooms": "Dormitorios",
       "beds": "Camas",
@@ -1737,6 +1739,7 @@
     }
   },
   "reservationsLocal": {
+    "checkTimes": "Entrada desde las {checkIn} · Salida hasta las {checkOut}",
     "meta": {
       "title": "Mis reservas",
       "description": "Consulta y gestiona tus próximas estancias en Quick In. Todas tus reservas de alojamientos boutique en un solo lugar.",
@@ -2216,6 +2219,8 @@
       "title": "Crear un anuncio",
       "subtitle": "Cuéntales a los huéspedes sobre tu espacio. Puedes editar los detalles cuando quieras.",
       "fields": {
+        "checkInTime": "Hora de entrada",
+        "checkOutTime": "Hora de salida",
         "title": "Título",
         "description": "Descripción",
         "location": "Ubicación",
@@ -2274,6 +2279,7 @@
       "partialDoc": "No se pudo subir tu documento de propiedad: vuelve a enviarlo desde tu anuncio.",
       "partialLink": "Editar anuncio",
       "errors": {
+        "checkTimeInvalid": "Indica una hora de entrada y de salida válidas.",
         "title": {
           "required": "Dale un título a tu anuncio.",
           "letters": "Describe tu anuncio con palabras: el título no puede ser solo símbolos o números.",

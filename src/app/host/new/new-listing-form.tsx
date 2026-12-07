@@ -50,6 +50,7 @@ import { SeasonalPricingFields, useMonthNames } from '@/components/features/host
 import { StayDiscountFields } from '@/components/features/host/stay-discount-fields'
 import { CANCELLATION_POLICIES, toPolicy } from '@/lib/cancellation-policies'
 import type { CancellationPolicy } from '@/lib/cancellation-policies'
+import { DEFAULT_CHECK_IN_TIME, DEFAULT_CHECK_OUT_TIME, normalizeCheckTime } from '@/lib/local/check-times-core'
 import {
   checkListingTitle,
   normalizeListingTitle,
@@ -202,6 +203,9 @@ export function NewListingForm({
   // Moderate is the middle ground and the database default — a host who never
   // opens this field gets the same terms the backend would have given them.
   const [cancellationPolicy, setCancellationPolicy] = useState<CancellationPolicy>('moderate')
+  // Check-in / check-out times, prefilled with the backend defaults. Required.
+  const [checkInTime, setCheckInTime] = useState(DEFAULT_CHECK_IN_TIME)
+  const [checkOutTime, setCheckOutTime] = useState(DEFAULT_CHECK_OUT_TIME)
   const [weekendDays, setWeekendDays] = useState<number[]>(DEFAULT_WEEKEND_DAYS)
   // Seasonal per-month rates ("1".."12" → the raw text typed) and the two
   // length-of-stay discounts. All optional, all stored as strings until submit
@@ -591,6 +595,12 @@ export function NewListingForm({
       setError(t(`errors.stayDiscount.${monthly.problem}`, { field: t('fields.monthlyDiscount'), max: MAX_STAY_DISCOUNT }))
       return
     }
+    const checkIn = normalizeCheckTime(checkInTime)
+    const checkOut = normalizeCheckTime(checkOutTime)
+    if (!checkIn || !checkOut) {
+      setError(t('errors.checkTimeInvalid'))
+      return
+    }
 
     // …and the two required fields that sit below the capacity row: the property
     // type (always prefilled here, but the API accepts a payload without one)
@@ -631,6 +641,8 @@ export function NewListingForm({
           resort_name: resortNameToSend.trim() || undefined,
           amenities,
           cancellation_policy: cancellationPolicy,
+          check_in_time: normalizeCheckTime(checkInTime) ?? DEFAULT_CHECK_IN_TIME,
+          check_out_time: normalizeCheckTime(checkOutTime) ?? DEFAULT_CHECK_OUT_TIME,
       }
       const doc = ownershipDoc || ''
       const plan = planPhotoUpload({
@@ -1012,6 +1024,32 @@ export function NewListingForm({
         <p style={{ margin: '6px 0 0', fontSize: 12.5, color: C.muted }}>
           {t(`cancellationPolicyHints.${cancellationPolicy}`)}
         </p>
+      </div>
+
+      {/* Check-in / check-out times — required, prefilled 14:00 / 12:00. */}
+      <div style={{ ...fieldWrap, display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+        <div style={{ flex: '1 1 160px' }}>
+          <label style={label} htmlFor="checkInTime">{t('fields.checkInTime')}</label>
+          <input
+            id="checkInTime"
+            type="time"
+            required
+            style={input}
+            value={checkInTime}
+            onChange={(e) => setCheckInTime(e.target.value)}
+          />
+        </div>
+        <div style={{ flex: '1 1 160px' }}>
+          <label style={label} htmlFor="checkOutTime">{t('fields.checkOutTime')}</label>
+          <input
+            id="checkOutTime"
+            type="time"
+            required
+            style={input}
+            value={checkOutTime}
+            onChange={(e) => setCheckOutTime(e.target.value)}
+          />
+        </div>
       </div>
 
       {/* Weekend pricing (optional, configurable days) */}

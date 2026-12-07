@@ -12,6 +12,7 @@ import {
   DEFAULT_COUNTRY,
   DIAL_COUNTRIES,
   countryByIso,
+  countryForPhone,
   flagEmoji,
   joinPhone,
   matchDialPrefix,
@@ -129,4 +130,67 @@ describe('searchCountries', () => {
   })
   test('by ISO code', () => assert.deepEqual(isos('gb')[0], 'GB'))
   test('no match → empty', () => assert.deepEqual(isos('zzzz'), []))
+})
+
+describe('countryForPhone — the flag beside a number we show', () => {
+  const iso = (v) => countryForPhone(v)?.iso ?? null
+
+  test('an Egyptian number in the stored local form is Egypt', () => {
+    assert.equal(iso('01012345678'), 'EG')
+    assert.equal(iso('0223456789'), 'EG') // Cairo landline
+    assert.equal(iso('010 1234 5678'), 'EG')
+  })
+
+  test('international forms read the dialing code, + or 00', () => {
+    assert.equal(iso('+201012345678'), 'EG')
+    assert.equal(iso('00201012345678'), 'EG')
+    assert.equal(iso('+20 100 123 4567'), 'EG')
+    assert.equal(iso('+966501234567'), 'SA')
+    assert.equal(iso('+971501234567'), 'AE')
+    assert.equal(iso('+447911123456'), 'GB')
+    assert.equal(iso('+33612345678'), 'FR')
+    assert.equal(iso('+4915112345678'), 'DE')
+  })
+
+  test('the longest code wins', () => {
+    assert.equal(iso('+212612345678'), 'MA') // not +2x
+    assert.equal(iso('+218912345678'), 'LY')
+    assert.equal(iso('+35312345678'), 'IE') // 353, not 35x
+  })
+
+  test('a shared code is read as its primary country', () => {
+    assert.equal(iso('+12125551234'), 'US') // +1, no Caribbean area code
+    assert.equal(iso('+14165551234'), 'US') // Toronto: the number cannot say Canada
+    assert.equal(iso('+12685551234'), 'AG') // +1 268 is Antigua
+    assert.equal(iso('+79161234567'), 'RU')
+  })
+
+  test('Arabic-Indic digits are digits', () => {
+    assert.equal(iso('٠١٠١٢٣٤٥٦٧٨'), 'EG')
+    assert.equal(iso('+٩٦٦٥٠١٢٣٤٥٦٧'), 'SA')
+  })
+
+  test('unknown or unreadable → null, so the number is shown alone', () => {
+    for (const v of [null, undefined, '', '   ', '+', '+20', '1012345678', 'asdf', '+999123456789']) {
+      assert.equal(countryForPhone(v), null, String(v))
+    }
+  })
+
+  test('a masked number never guesses from the digits it still shows', () => {
+    // "+••••••••5678" would otherwise read "56" as Chile.
+    assert.equal(countryForPhone('+••••••••5678'), null)
+    assert.equal(countryForPhone('•••••••5678'), null)
+    assert.equal(countryForPhone('0••••••5678'), null)
+  })
+
+  test('agrees with what normalizePhone stores', () => {
+    for (const [typed, want] of [
+      ['+20 10 1234 5678', 'EG'],
+      ['0020 10 1234 5678', 'EG'],
+      ['+966 50 123 4567', 'SA'],
+      ['+44 7911 123456', 'GB'],
+    ]) {
+      assert.equal(iso(normalizePhone(typed)), want, typed)
+    }
+  })
 })

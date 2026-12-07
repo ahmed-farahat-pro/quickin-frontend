@@ -47,6 +47,11 @@ export interface Listing {
   /** 'flexible' | 'moderate' | 'strict'. The backend always sends one — it
    *  COALESCEs a missing value to 'moderate', the database default. */
   cancellation_policy?: string
+  /** Host-set arrival / departure times, 24-hour "HH:MM". The backend defaults
+   *  them to 14:00 / 12:00; optional only because older payloads lack them.
+   *  Display through formatCheckTime (check-times-core.ts). */
+  check_in_time?: string
+  check_out_time?: string
   weekend_days: number[] | null
   /** The commission rate these prices were projected with (0.1 = 10%). */
   commission_rate?: number
@@ -209,6 +214,10 @@ export interface Booking {
    *  only once the stay is confirmed/completed AND paid — so render it when
    *  present and never re-derive the rule here. Optional: older payloads lack it. */
   host_phone?: string | null
+  /** The listing's current check-in / check-out times ("HH:MM"). Optional:
+   *  older payloads lack them — fall back to the 14:00 / 12:00 defaults. */
+  check_in_time?: string
+  check_out_time?: string
 }
 
 export interface HostApplication {

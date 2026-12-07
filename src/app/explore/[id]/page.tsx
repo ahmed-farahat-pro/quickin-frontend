@@ -4,7 +4,9 @@ import type { Listing, Review } from '@/lib/types'
 import { viewer, backendFetchOr, backendFetch } from '@/lib/backend'
 import { cookies } from 'next/headers'
 import { notFound } from 'next/navigation'
-import { getTranslations } from 'next-intl/server'
+import { getLocale, getTranslations } from 'next-intl/server'
+import { localeToBcp47, type Locale } from '@/i18n/config'
+import { DEFAULT_CHECK_IN_TIME, DEFAULT_CHECK_OUT_TIME, formatCheckTime } from '@/lib/local/check-times-core'
 import ReservePanel from './reserve-panel'
 import ListingComments from '@/components/listing-comments'
 import type { ListingCommentsResponse } from '@/lib/local/listing-comments-ui-core'
@@ -68,7 +70,7 @@ const COLORS = {
   muted: '#6B6055',
 }
 
-function Spec({ label, value }: { label: string; value: number | null }) {
+function Spec({ label, value }: { label: string; value: number | string | null }) {
   if (value == null) return null
   return (
     <div
@@ -95,6 +97,7 @@ export default async function ListingDetailPage({
   const { id } = await params
   const t = await getTranslations('listingPage')
   const tHost = await getTranslations('hostProfile')
+  const bcp47 = localeToBcp47((await getLocale()) as Locale)
   const listing = await backendFetch<Listing | null>(`/api/local/listings/${id}`, { allow404: true })
   if (!listing) notFound()
 
@@ -444,6 +447,14 @@ export default async function ListingDetailPage({
               <Spec label={t('specs.bedrooms')} value={listing.bedrooms} />
               <Spec label={t('specs.beds')} value={listing.beds} />
               <Spec label={t('specs.baths')} value={listing.bathrooms} />
+              <Spec
+                label={t('specs.checkIn')}
+                value={formatCheckTime(listing.check_in_time, bcp47, DEFAULT_CHECK_IN_TIME)}
+              />
+              <Spec
+                label={t('specs.checkOut')}
+                value={formatCheckTime(listing.check_out_time, bcp47, DEFAULT_CHECK_OUT_TIME)}
+              />
             </div>
 
             {/* Description */}

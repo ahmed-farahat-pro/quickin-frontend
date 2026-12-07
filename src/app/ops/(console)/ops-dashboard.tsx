@@ -36,6 +36,7 @@ import { alertsFor, alertTotal, waitingLabel } from '@/lib/local/activity-core'
 import { docTypeLabel } from '@/lib/local/host-verification-core'
 import { checkListingPin, listingPinBadgeLabel, listingPinProblemMessage } from '@/lib/local/listing-geo-policy'
 import type { StaffModule, Listing, Booking } from '@/lib/types'
+import { PhoneCountryTag } from '@/components/features/phone/phone-country-tag'
 
 // Boutique palette.
 const BURGUNDY = '#5B0F16'
@@ -150,6 +151,8 @@ type AdminBooking = {
   guest_id?: string | null
   /** Masked by the API — the full number is behind the profile's audited Reveal. */
   guest_phone?: string | null
+  /** ISO country of the guest's phone — the masked number has lost its code. */
+  guest_phone_country?: string | null
   guest_verification_status?: string
   listing_title: string | null
   created_at: string
@@ -1408,7 +1411,11 @@ export function OpsDashboard({
                           {/* The guest summary: masked phone and ID state here, the full
                               details and documents one click away on their profile. */}
                           {b.guest_phone ? (
-                            <div style={{ color: MUTED, fontSize: 12, fontVariantNumeric: 'tabular-nums' }}>{b.guest_phone}</div>
+                            <div style={{ color: MUTED, fontSize: 12, fontVariantNumeric: 'tabular-nums' }}>
+                              {/* Masked to its last digits, so the country comes from the server. */}
+                              <PhoneCountryTag iso={b.guest_phone_country} phone={b.guest_phone} locale="en" />
+                              {b.guest_phone}
+                            </div>
                           ) : null}
                           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 4, flexWrap: 'wrap' }}>
                             {b.guest_verification_status ? (
@@ -1649,7 +1656,10 @@ export function OpsDashboard({
                     {a.phone ? (
                       <div>
                         <div style={labelStyle}>Phone</div>
-                        <div style={{ fontSize: 14 }}>{a.phone}</div>
+                        <div style={{ fontSize: 14 }}>
+                          <PhoneCountryTag phone={a.phone} locale="en" />
+                          {a.phone}
+                        </div>
                       </div>
                     ) : null}
                     {a.company ? (

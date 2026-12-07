@@ -38,6 +38,7 @@ import {
   draftFromView,
   type PayoutDraft,
 } from '@/app/account/payout-method-card'
+import { PhoneCountryTag } from '@/components/features/phone/phone-country-tag'
 
 const C = {
   burgundy: '#5B0F16',
@@ -909,6 +910,7 @@ function ProfileOnFile({
           <div key={f} style={{ display: 'grid', gap: 2 }}>
             <dt style={{ fontSize: 12, fontWeight: 700, color: C.muted, letterSpacing: '0.02em' }}>{labels[f]}</dt>
             <dd style={{ margin: 0, fontSize: 14.5, color: C.ink, wordBreak: 'break-word' }}>
+              {f === 'phone' && <PhoneCountryTag phone={profile.phone} />}
               {profile[f]}
               {f === 'national_id' && docKey && (
                 <span style={{ color: C.muted, fontSize: 13 }}> · {t(`docTypes.${docKey}`)}</span>

@@ -60,6 +60,19 @@ describe('the reported defect: ten photos no longer travel in one body', () => {
   })
 })
 
+describe('the 15-photo cap (raised from 10) still fits the request wall', () => {
+  const fifteen = Array.from({ length: 15 }, (_, i) => photo(BIG) + i)
+  const plan = planPhotoUpload({ photos: fifteen, fixedBytes: 2_000 })
+
+  test('all fifteen are sent, in display order, cover first', () => {
+    assert.deepEqual([...plan.withRequest, ...plan.appended.flat()], fifteen)
+  })
+
+  test('every request stays under the budget', () => {
+    for (const size of requestSizes(plan, 2_000, 0)) assert.ok(size <= MAX_REQUEST_BYTES, `${size}`)
+  })
+})
+
 describe('the first request always carries a photo', () => {
   // checkListingCompleteness refuses a listing with none, so an empty first request answers 400.
   const ten = Array.from({ length: 10 }, () => photo(BIG))

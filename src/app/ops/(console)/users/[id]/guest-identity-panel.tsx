@@ -18,6 +18,7 @@ import { ghostBtn, panelStyle } from '../../ops-ui'
 import { useOpsSession } from '../../ops-session'
 import type { StaffModule } from '@/lib/local/staff-modules'
 import { fmtDay, pill } from '../user-bits'
+import { PhoneCountryTag } from '@/components/features/phone/phone-country-tag'
 
 export type GuestFile = {
   kind: 'id_front' | 'id_back' | 'id_selfie' | 'id_change_front' | 'id_change_back' | 'payment_proof' | 'dispute_photo'
@@ -32,6 +33,8 @@ export type GuestFile = {
 
 export type GuestIdentity = {
   phone_masked: string | null
+  /** ISO country of the phone, from its dialing code (the mask hides it). */
+  phone_country?: string | null
   id_number_masked: string | null
   id_number_source: 'verification' | 'profile' | null
   doc_type: string | null
@@ -168,6 +171,14 @@ export function GuestIdentityPanel({ userId, identity }: { userId: string; ident
         <div>
           <dt style={dt}>Phone</dt>
           <dd style={{ margin: '2px 0 0', color: COLORS.ink, ...mono }}>
+            {(revealed ? revealed.phone : identity.phone_masked) ? (
+              <PhoneCountryTag
+                // Masked, the number has lost its code — the server sends the country.
+                iso={revealed ? null : identity.phone_country}
+                phone={revealed ? revealed.phone : null}
+                locale="en"
+              />
+            ) : null}
             {(revealed ? revealed.phone : identity.phone_masked) || '—'}
           </dd>
         </div>

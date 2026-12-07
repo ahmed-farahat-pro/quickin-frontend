@@ -54,5 +54,5 @@ export function iconForPropertyType(value: string | null | undefined): LucideIco
   return match?.Icon ?? Home
 }
 
-/** Max photos a host can attach to a listing from the website. */
-export const MAX_WEB_LISTING_PHOTOS = 10
+/** Max photos a host can attach to a listing from the website — matches the backend's `MAX_LISTING_PHOTOS` (15). */
+export const MAX_WEB_LISTING_PHOTOS = 15

@@ -15,6 +15,8 @@ import { StayPassCard } from './stay-pass-card'
 import { ReservationsFilter } from './reservations-filter'
 import { reservationBucketFor } from '@/lib/local/reservation-filter-core'
 import { everPaid, paymentStageFor } from '@/lib/local/payment-flow-core'
+import { PhoneCountryTag } from '@/components/features/phone/phone-country-tag'
+import { DEFAULT_CHECK_IN_TIME, DEFAULT_CHECK_OUT_TIME, formatCheckTime } from '@/lib/local/check-times-core'
 
 export const dynamic = 'force-dynamic'
 
@@ -497,6 +499,19 @@ async function ReservationsList({
                 >
                   {fmtDate(b.check_in, bcp47)} → {fmtDate(b.check_out, bcp47)}
                 </p>
+                {/* The listing's arrival / departure times (defaults 14:00 / 12:00). */}
+                <p
+                  style={{
+                    margin: '4px 0 0',
+                    fontSize: 14,
+                    color: COLORS.muted,
+                  }}
+                >
+                  {t('checkTimes', {
+                    checkIn: formatCheckTime(b.check_in_time, bcp47, DEFAULT_CHECK_IN_TIME),
+                    checkOut: formatCheckTime(b.check_out_time, bcp47, DEFAULT_CHECK_OUT_TIME),
+                  })}
+                </p>
                 <p
                   style={{
                     margin: '4px 0 0',
@@ -518,6 +533,7 @@ async function ReservationsList({
                     }}
                   >
                     {t('hostPhone')}:{' '}
+                    <PhoneCountryTag phone={b.host_phone} />
                     <a
                       href={`tel:${b.host_phone.replace(/[^\d+]/g, '')}`}
                       dir="ltr"

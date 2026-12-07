@@ -1489,6 +1489,8 @@
     "photoAlt": "{title} photo {index}",
     "guestFavorite": "Guest favorite",
     "specs": {
+      "checkIn": "Check-in",
+      "checkOut": "Check-out",
       "guests": "Guests",
       "bedrooms": "Bedrooms",
       "beds": "Beds",
@@ -1789,6 +1791,7 @@
     }
   },
   "reservationsLocal": {
+    "checkTimes": "Check-in from {checkIn} · Check-out by {checkOut}",
     "meta": {
       "title": "My Bookings",
       "description": "View and manage your upcoming Quick In stays. Your boutique-rental bookings, all in one place.",
@@ -2216,6 +2219,8 @@
       "title": "Create a listing",
       "subtitle": "Tell guests about your space. You can edit the details any time.",
       "fields": {
+        "checkInTime": "Check-in time",
+        "checkOutTime": "Check-out time",
         "title": "Title",
         "description": "Description",
         "location": "Location",
@@ -2274,6 +2279,7 @@
       "partialDoc": "Your ownership document couldn’t be uploaded — re-submit it from your listing.",
       "partialLink": "Edit listing",
       "errors": {
+        "checkTimeInvalid": "Set a valid check-in and check-out time.",
         "title": {
           "required": "Please give your listing a title.",
           "letters": "Please describe your listing in words — a title can’t be only symbols or numbers.",

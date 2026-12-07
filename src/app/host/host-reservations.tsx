@@ -17,6 +17,7 @@ import {
   type HostBookingBucket,
   type HostBookingFilter,
 } from '@/lib/local/host-booking-filter-core'
+import { PhoneCountryTag } from '@/components/features/phone/phone-country-tag'
 
 const C = {
   burgundy: '#5B0F16',
@@ -401,6 +402,7 @@ export function HostReservations() {
                 {b.guest_phone && (
                   <p style={{ margin: '6px 0 0', fontSize: 14, color: C.muted }}>
                     {t('guestPhone')}:{' '}
+                    <PhoneCountryTag phone={b.guest_phone} />
                     <a
                       href={`tel:${b.guest_phone.replace(/[^\d+]/g, '')}`}
                       dir="ltr"

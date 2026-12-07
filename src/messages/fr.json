@@ -1489,6 +1489,8 @@
     "photoAlt": "{title} photo {index}",
     "guestFavorite": "Coup de cœur voyageurs",
     "specs": {
+      "checkIn": "Arrivée",
+      "checkOut": "Départ",
       "guests": "Voyageurs",
       "bedrooms": "Chambres",
       "beds": "Lits",
@@ -1737,6 +1739,7 @@
     }
   },
   "reservationsLocal": {
+    "checkTimes": "Arrivée à partir de {checkIn} · Départ avant {checkOut}",
     "meta": {
       "title": "Mes réservations",
       "description": "Consultez et gérez vos prochains séjours Quick In. Toutes vos réservations de logements de charme au même endroit.",
@@ -2216,6 +2219,8 @@
       "title": "Créer une annonce",
       "subtitle": "Présentez votre espace aux voyageurs. Vous pouvez modifier les détails à tout moment.",
       "fields": {
+        "checkInTime": "Heure d’arrivée",
+        "checkOutTime": "Heure de départ",
         "title": "Titre",
         "description": "Description",
         "location": "Emplacement",
@@ -2274,6 +2279,7 @@
       "partialDoc": "Votre document de propriété n’a pas pu être envoyé — renvoyez-le depuis votre annonce.",
       "partialLink": "Modifier l’annonce",
       "errors": {
+        "checkTimeInvalid": "Indiquez une heure d’arrivée et de départ valides.",
         "title": {
           "required": "Veuillez donner un titre à votre annonce.",
           "letters": "Veuillez décrire votre annonce avec des mots : un titre ne peut pas contenir uniquement des symboles ou des chiffres.",

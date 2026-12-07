@@ -15,6 +15,10 @@
 //
 // No runtime imports, so `node --test` can import this file directly — see
 // README → Testing.
+//
+// KEEP IN SYNC — quickin-backend holds a byte-identical copy: the /ops API reads
+// a masked phone's country with `countryForPhone` and sends it beside the mask.
+// quickin-backend/scripts/check-phone-country-core-parity.mjs fails on drift.
 
 export interface DialCountry {
   /** ISO 3166-1 alpha-2, e.g. "EG". */
@@ -206,6 +210,41 @@ export function joinPhone(iso: string, national: string): string {
   if (!country) return digits
   if (!KEEPS_LEADING_ZERO.has(country.iso)) digits = digits.replace(/^0/, '')
   return `+${country.dial} ${digits}`
+}
+
+/**
+ * The country a phone number we SHOW belongs to — the flag and name printed
+ * beside a guest's number on a host's booking, a host's number on a paid one,
+ * the user's own profile and the /ops console. Read from the dialing code only;
+ * nothing is looked up and nothing is stored.
+ *
+ * - `+…` / `00…`  → the longest dialing code it starts with. A shared code is
+ *                   read as its primary country (`+1` → US unless the area code
+ *                   names a Caribbean member, `+44` → UK, `+7` → Russia): the
+ *                   number alone cannot say more, so neither do we.
+ * - `0…`          → Egypt. `normalizePhone` stores every Egyptian number in the
+ *                   local `01…` / `02…` form and every other one as `+<digits>`,
+ *                   so a stored leading 0 is Egyptian by construction.
+ * - anything else → `null`: bare digits with no code, a masked `••••5678`, or
+ *                   garbage. The caller then shows the number alone — a wrong
+ *                   flag is worse than no flag.
+ */
+export function countryForPhone(value: string | null | undefined): DialCountry | null {
+  const raw = String(value ?? '')
+    .trim()
+    .replace(/[٠-٩۰-۹]/g, (d) => String((d.codePointAt(0) as number) & 0xf))
+  // Every character must be a digit or a separator: a masked "+•••••••5678"
+  // has lost its code, and reading "5678" as Chile's +56 would be a lie.
+  if (!raw || /[^\d\s().+-]/.test(raw)) return null
+  const digits = raw.replace(/\D/g, '')
+  if (raw.startsWith('+') || raw.startsWith('00')) {
+    const intl = raw.startsWith('00') ? digits.slice(2) : digits
+    // A code alone ("+20") is not a number yet.
+    if (intl.length < 4) return null
+    return matchDialPrefix(intl)?.country ?? null
+  }
+  if (/^0[1-9]/.test(digits)) return countryByIso(DEFAULT_COUNTRY) ?? null
+  return null
 }
 
 /** Lower-case, accent-free, so "cote" finds "Côte d'Ivoire". */

@@ -29,6 +29,7 @@ import { OpsSkeletonFields, OpsSkeletonQueueRows } from '../ops-skeleton'
 import { Empty } from '../ops-ui'
 import { MAX_QR_CHARS, bankConfigGap, qrPayload } from '@/lib/local/payment-config-core'
 import type { PaymentConfig } from '@/lib/local/payment-config-core'
+import { PhoneCountryTag } from '@/components/features/phone/phone-country-tag'
 
 const C = {
   burgundy: '#5B0F16',
@@ -333,6 +334,7 @@ function RefundsQueue({ initial }: { initial: { due: RefundRow[]; settled: Refun
                 {/* Where the money actually goes. Without it the operator has a name
                     and an amount and no way to send anything. */}
                 <div style={{ fontSize: 13, color: C.ink, marginTop: 4 }}>
+                  {r.guest_phone ? <PhoneCountryTag phone={r.guest_phone} locale="en" /> : null}
                   {r.guest_phone || r.guest_email || <span style={{ color: '#b3261e' }}>No contact on file</span>}
                 </div>
                 {/* The destination the guest chose, when they gave one — the IBAN or

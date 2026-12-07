@@ -24,6 +24,7 @@ import { getTranslations } from 'next-intl/server'
 import { normalizeVerificationStatus } from '@/lib/local/host-verification-core'
 import type { PayoutMethodView } from '@/lib/local/payout-method-core'
 import { ApplyForm } from './apply-form'
+import { PhoneCountryTag } from '@/components/features/phone/phone-country-tag'
 
 export const dynamic = 'force-dynamic'
 
@@ -253,7 +254,11 @@ export default async function HostApplyPage() {
             <dl style={{ margin: 0, display: 'grid', gap: 14 }}>
               <SummaryRow label={t('fields.fullName')} value={application.full_name} />
               <SummaryRow label={t('fields.nationalId')} value={application.national_id} />
-              <SummaryRow label={t('fields.phone')} value={application.phone} />
+              <SummaryRow
+                label={t('fields.phone')}
+                value={application.phone}
+                prefix={<PhoneCountryTag phone={application.phone} />}
+              />
               <SummaryRow label={t('fields.address')} value={application.address} />
               {application.company && (
                 <SummaryRow label={t('fields.company')} value={application.company} />
@@ -297,14 +302,30 @@ export default async function HostApplyPage() {
   )
 }
 
-function SummaryRow({ label, value }: { label: string; value: string | null }) {
+function SummaryRow({
+  label,
+  value,
+  prefix,
+}: {
+  label: string
+  value: string | null
+  /** Shown before a present value — the phone's country. */
+  prefix?: React.ReactNode
+}) {
   return (
     <div style={{ display: 'grid', gap: 2 }}>
       <dt style={{ fontSize: 12.5, fontWeight: 700, color: COLORS.muted, letterSpacing: '0.02em' }}>
         {label}
       </dt>
       <dd style={{ margin: 0, fontSize: 15, color: COLORS.ink, lineHeight: 1.5, whiteSpace: 'pre-wrap' }}>
-        {value || '—'}
+        {value ? (
+          <>
+            {prefix}
+            {value}
+          </>
+        ) : (
+          '—'
+        )}
       </dd>
     </div>
   )

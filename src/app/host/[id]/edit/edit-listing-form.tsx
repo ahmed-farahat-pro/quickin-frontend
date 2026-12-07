@@ -55,6 +55,7 @@ import { SeasonalPricingFields, useMonthNames } from '@/components/features/host
 import { StayDiscountFields } from '@/components/features/host/stay-discount-fields'
 import { CANCELLATION_POLICIES, toPolicy } from '@/lib/cancellation-policies'
 import type { CancellationPolicy } from '@/lib/cancellation-policies'
+import { DEFAULT_CHECK_IN_TIME, DEFAULT_CHECK_OUT_TIME, normalizeCheckTime } from '@/lib/local/check-times-core'
 import {
   checkListingTitle,
   normalizeListingTitle,
@@ -265,6 +266,11 @@ export function EditListingForm({
   const [cancellationPolicy, setCancellationPolicy] = useState<CancellationPolicy>(
     toPolicy(listing.cancellation_policy)
   )
+  // Seeded from the listing; a payload without them gets the backend defaults.
+  const startCheckIn = normalizeCheckTime(listing.check_in_time) ?? DEFAULT_CHECK_IN_TIME
+  const startCheckOut = normalizeCheckTime(listing.check_out_time) ?? DEFAULT_CHECK_OUT_TIME
+  const [checkInTime, setCheckInTime] = useState(startCheckIn)
+  const [checkOutTime, setCheckOutTime] = useState(startCheckOut)
   const [weekendDays, setWeekendDays] = useState<number[]>(listing.weekend_days ?? DEFAULT_WEEKEND_DAYS)
   // Seasonal per-month rates and the two length-of-stay discounts, seeded from
   // the listing. Held as the raw text the host types (see the create form) —
@@ -611,6 +617,11 @@ export function EditListingForm({
     if (cancellationPolicy !== toPolicy(listing.cancellation_policy)) {
       patch.cancellation_policy = cancellationPolicy
     }
+    // Only a valid, changed time travels — onSubmit refuses an invalid one.
+    const nextCheckIn = normalizeCheckTime(checkInTime)
+    if (nextCheckIn && nextCheckIn !== startCheckIn) patch.check_in_time = nextCheckIn
+    const nextCheckOut = normalizeCheckTime(checkOutTime)
+    if (nextCheckOut && nextCheckOut !== startCheckOut) patch.check_out_time = nextCheckOut
     // Weekend days are only meaningful alongside a weekend price — they are
     // saved together, and cleared together.
     const nextWeekendDays = nextWeekendPrice ? weekendDays : null
@@ -834,6 +845,10 @@ export function EditListingForm({
     }
     if (!monthlyCheck.ok) {
       setError(t(`errors.stayDiscount.${monthlyCheck.problem}`, { field: t('fields.monthlyDiscount'), max: MAX_STAY_DISCOUNT }))
+      return
+    }
+    if (!normalizeCheckTime(checkInTime) || !normalizeCheckTime(checkOutTime)) {
+      setError(t('errors.checkTimeInvalid'))
       return
     }
     if (!dirty) return
@@ -1232,6 +1247,32 @@ export function EditListingForm({
         <p style={{ margin: '4px 0 0', fontSize: 12, color: C.muted }}>
           {tEdit('cancellationPolicyExisting')}
         </p>
+      </div>
+
+      {/* Check-in / check-out times — required. */}
+      <div style={{ ...fieldWrap, display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+        <div style={{ flex: '1 1 160px' }}>
+          <label style={label} htmlFor="edit-check-in-time">{t('fields.checkInTime')}</label>
+          <input
+            id="edit-check-in-time"
+            type="time"
+            required
+            style={input}
+            value={checkInTime}
+            onChange={(e) => setCheckInTime(e.target.value)}
+          />
+        </div>
+        <div style={{ flex: '1 1 160px' }}>
+          <label style={label} htmlFor="edit-check-out-time">{t('fields.checkOutTime')}</label>
+          <input
+            id="edit-check-out-time"
+            type="time"
+            required
+            style={input}
+            value={checkOutTime}
+            onChange={(e) => setCheckOutTime(e.target.value)}
+          />
+        </div>
       </div>
 
       {/* Weekend pricing (optional, configurable days) */}
