@@ -11,7 +11,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import {
   MapPin, Users, Search as SearchIcon, Sparkles, Star, SlidersHorizontal,
   Waves, Sunrise, Wind, Landmark, Building2, Pyramid, Anchor, Umbrella, Fish, Sailboat, Shell, Mountain,
-  type LucideIcon,
+  Compass, type LucideIcon,
 } from 'lucide-react'
 import type { Listing } from '@/lib/types'
 import { formatDisplayPrice } from '@/lib/currency/display'
@@ -138,6 +138,9 @@ export interface DestinationRegion {
   icon: string
   count: number
   sub_areas: DestinationSubArea[]
+  /** A host-typed area (or the catch-all 'Other'), listed after the curated
+   *  regions; its name_ar is the typed name itself and sub_areas is empty. */
+  custom?: boolean
 }
 
 // The backend sends a semantic icon key per region so no client hardcodes the
@@ -146,6 +149,8 @@ const REGION_ICONS: Record<string, LucideIcon> = {
   waves: Waves, sunrise: Sunrise, wind: Wind, landmark: Landmark, building: Building2,
   pyramid: Pyramid, anchor: Anchor, umbrella: Umbrella, fish: Fish, sailboat: Sailboat,
   shell: Shell, mountain: Mountain,
+  // Typed areas ('map-pin') and the catch-all 'Other' entry ('compass').
+  'map-pin': MapPin, compass: Compass,
 }
 
 interface Filters {

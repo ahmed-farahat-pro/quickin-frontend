@@ -29,6 +29,7 @@ import {
   td,
   th,
 } from '../ops-ui'
+import { OpsAreas, type AreasPayload } from './ops-areas'
 
 type Resort = {
   id: string
@@ -58,9 +59,12 @@ const sub: React.CSSProperties = { margin: '0 0 12px', fontSize: 12, color: COLO
 export function OpsResorts({
   initial,
   regions,
+  areas = null,
 }: {
   initial: { resorts: Resort[]; submissions: Submission[]; unassigned: Unassigned[] }
   regions: string[]
+  /** GET /api/local/admin/areas, server-rendered; null when it failed. */
+  areas?: AreasPayload | null
 }) {
   const [resorts, setResorts] = useState<Resort[]>(initial.resorts)
   const [subs, setSubs] = useState<Submission[]>(initial.submissions)
@@ -266,6 +270,9 @@ export function OpsResorts({
             </div>
           ))}
         </div>
+
+        {/* ---- Typed areas (the area picker's "Other") ---- */}
+        <OpsAreas initial={areas} />
 
         {/* ---- Unassigned sweep ---- */}
         {unassigned.length > 0 && (

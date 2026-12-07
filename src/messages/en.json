@@ -2295,6 +2295,12 @@
           "tooFew": "Please add at least {min} photo of your place — a listing with no photos is one guests scroll past."
         },
         "pinRequired": "Place the pin on the map so guests can see where your place is.",
+        "areaName": {
+          "required": "Please type the name of the area, or pick one from the list.",
+          "letters": "Please write the area name in words — it can’t be only symbols or numbers.",
+          "tooShort": "Please give the full area name — it needs at least {min} letters.",
+          "reserved": "Please type the actual name of the area."
+        },
         "resortName": {
           "required": "Please type the resort or compound name, or pick a different option.",
           "letters": "Please write the resort or compound name in words — it can’t be only symbols or numbers.",
@@ -2348,6 +2354,9 @@
       "regionNone": "No area selected",
       "requiredLegend": "Fields marked with an asterisk are required.",
       "regionHint": "Curated areas guests browse by. Optional — pick the one your place belongs to.",
+      "regionOther": "Other (type it)",
+      "regionOtherPlaceholder": "e.g. Siwa, Fayoum, Marsa Alam",
+      "regionOtherHint": "Not in the list? Type the area’s name as guests would search for it.",
       "regions": {
         "northCoast": "North Coast",
         "ainSokhna": "Ain Sokhna",

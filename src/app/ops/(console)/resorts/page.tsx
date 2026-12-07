@@ -7,6 +7,7 @@ import { opsSession, opsCan, backendFetchOr } from '@/lib/backend'
 import { redirect } from 'next/navigation'
 import { REGION_VALUES } from '@/lib/local/resort-core'
 import { OpsResorts } from './ops-resorts'
+import type { AreasPayload } from './ops-areas'
 
 export const dynamic = 'force-dynamic'
 
@@ -26,7 +27,8 @@ export default async function OpsResortsPage() {
   // refetches after every mutation.
   type Initial = React.ComponentProps<typeof OpsResorts>['initial']
   // Two endpoints: the catalog, and the queue of names hosts typed themselves.
-  const [catalog, subs] = await Promise.all([
+  // Plus the typed areas (the area picker's "Other") — null if that call fails.
+  const [catalog, subs, areas] = await Promise.all([
     backendFetchOr<{ resorts: Initial['resorts']; unassigned: Initial['unassigned'] }>(
       '/api/local/admin/resorts',
       { resorts: [], unassigned: [] } as unknown as { resorts: Initial['resorts']; unassigned: Initial['unassigned'] },
@@ -35,10 +37,11 @@ export default async function OpsResortsPage() {
       '/api/local/admin/resorts/submissions',
       { submissions: [] as unknown as Initial['submissions'] },
     ),
+    backendFetchOr<AreasPayload | null>('/api/local/admin/areas', null),
   ])
   const initial: Initial = {
     resorts: catalog.resorts, unassigned: catalog.unassigned, submissions: subs.submissions,
   } as Initial
 
-  return <OpsResorts initial={initial} regions={[...REGION_VALUES]} />
+  return <OpsResorts initial={initial} regions={[...REGION_VALUES]} areas={areas} />
 }

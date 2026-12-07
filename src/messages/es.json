@@ -2295,6 +2295,12 @@
           "tooFew": "Añade al menos {min} foto de tu alojamiento: un anuncio sin fotos es uno que los huéspedes pasan de largo."
         },
         "pinRequired": "Coloca el pin en el mapa para que los huéspedes sepan dónde está tu alojamiento.",
+        "areaName": {
+          "required": "Escribe el nombre de la zona o elige una de la lista.",
+          "letters": "Escribe el nombre de la zona con letras: no puede contener solo símbolos o números.",
+          "tooShort": "Escribe el nombre completo de la zona: debe tener al menos {min} letras.",
+          "reserved": "Escribe el nombre real de la zona."
+        },
         "resortName": {
           "required": "Escribe el nombre del resort o complejo, o elige otra opción.",
           "letters": "Escribe el nombre del resort o complejo con letras: no puede contener solo símbolos o números.",
@@ -2348,6 +2354,9 @@
       "regionNone": "Ninguna zona seleccionada",
       "requiredLegend": "Los campos marcados con un asterisco son obligatorios.",
       "regionHint": "Zonas destacadas que los huéspedes exploran. Opcional: elige la que corresponda a tu alojamiento.",
+      "regionOther": "Otra (escríbela)",
+      "regionOtherPlaceholder": "p. ej., Siwa, Fayún, Marsa Alam",
+      "regionOtherHint": "¿No está en la lista? Escribe el nombre de la zona tal como la buscarían los huéspedes.",
       "regions": {
         "northCoast": "Costa Norte",
         "ainSokhna": "Ain Sokhna",

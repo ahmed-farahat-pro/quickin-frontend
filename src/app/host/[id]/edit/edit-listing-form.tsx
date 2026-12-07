@@ -37,6 +37,8 @@ import type { PlaceHit } from '@/lib/local/geo-label-core'
 import { checkListingEdit } from '@/lib/local/listing-completeness-policy'
 import { OTHER_RESORT, isResortNameMissing } from '@/lib/resort-choice'
 import { checkResortName, MIN_RESORT_NAME_LETTERS } from '@/lib/local/resort-core'
+import { OTHER_AREA, effectiveArea, initialAreaChoice } from '@/lib/area-choice'
+import { checkAreaName, MIN_AREA_NAME_LETTERS } from '@/lib/local/area-core'
 import { fileToCompressedDataUrl } from '@/lib/image'
 import { bodyBytes, planPhotoUpload } from '@/lib/listing-photo-upload'
 import { DEFAULT_WEEKEND_DAYS } from '@/lib/geo'
@@ -223,7 +225,16 @@ export function EditListingForm({
   const [description, setDescription] = useState(listing.description ?? '')
   const [location, setLocation] = useState(listing.location ?? '')
   const [country, setCountry] = useState(listing.country?.trim() || 'Egypt')
-  const [region, setRegion] = useState(listing.region?.trim() || '')
+  // A stored region outside the curated list is a typed area: start on "Other"
+  // with the (possibly server-canonicalized) name in the box. See area-choice.ts.
+  const [region, setRegion] = useState(
+    () => initialAreaChoice(listing.region, REGIONS.map((r) => r.value)).choice
+  )
+  const [regionOther, setRegionOther] = useState(
+    () => initialAreaChoice(listing.region, REGIONS.map((r) => r.value)).typed
+  )
+  const areaTyped = region === OTHER_AREA
+  const areaValue = effectiveArea(region, regionOther)
   // Resort: seed from whichever column the listing uses. A catalog listing starts on
   // its resort id; a free-text one starts on "Other" with the typed name showing, so
   // the host sees what guests see rather than an empty box.
@@ -571,11 +582,18 @@ export function EditListingForm({
     if (text(description) !== (listing.description ?? '').trim()) patch.description = text(description) || null
     if (text(location) !== (listing.location ?? '').trim()) patch.location = text(location) || null
     if (text(country) !== (listing.country ?? '').trim()) patch.country = text(country) || null
-    if (text(region) !== (listing.region ?? '').trim()) patch.region = text(region) || null
+    if (text(areaValue) !== (listing.region ?? '').trim()) patch.region = text(areaValue) || null
     // Resort is one logical field; the server turns it into resort_id/resort_name/region.
     const startedAt = listing.resort_id ? String(listing.resort_id) : listing.resort ? OTHER_RESORT : ''
     const startedOther = listing.resort_id ? '' : (listing.resort ?? '')
-    if (resortId !== startedAt || (resortId === OTHER_RESORT && text(resortOther) !== startedOther.trim())) {
+    if (areaTyped) {
+      // A typed area has no catalog: the resort is only the optional free text.
+      const nameNow = text(resortOther)
+      if (listing.resort_id || nameNow !== startedOther.trim()) {
+        patch.resort_id = null
+        patch.resort_name = nameNow || null
+      }
+    } else if (resortId !== startedAt || (resortId === OTHER_RESORT && text(resortOther) !== startedOther.trim())) {
       patch.resort_id = resortId && resortId !== OTHER_RESORT ? resortId : null
       patch.resort_name = resortId === OTHER_RESORT ? text(resortOther) || null : null
     }
@@ -719,6 +737,13 @@ export function EditListingForm({
       setError(completenessMessage(editProblem))
       return
     }
+    // A typed ("Other") area must read as a place name — judged only when this
+    // save changes it. Same rule the API runs — see lib/local/area-core.ts.
+    const areaProblem = areaTyped && patch && 'region' in patch ? checkAreaName(regionOther) : null
+    if (areaProblem) {
+      setError(t(`errors.areaName.${areaProblem.code}`, { min: MIN_AREA_NAME_LETTERS }))
+      return
+    }
     const priceNum = Number(price)
     if (!Number.isFinite(priceNum) || priceNum <= 0) {
       setError(t('errors.priceInvalid'))
@@ -733,14 +758,18 @@ export function EditListingForm({
       return
     }
     // "Other" without a name is not "no resort" — see isResortNameMissing().
-    if (isResortNameMissing(resortId, resortOther)) {
+    if (!areaTyped && isResortNameMissing(resortId, resortOther)) {
       setError(t('errors.resortName.required'))
       return
     }
     // …and a box holding `@@@@@` is not a name. It used to submit, and a name with
     // no letters is stored as no resort at all. Same rule the API runs — see
     // lib/local/resort-core.ts.
-    const resortProblem = resortId === OTHER_RESORT ? checkResortName(resortOther) : null
+    // Under a typed area the resort box is optional: judge it only if filled in.
+    const resortProblem =
+      (!areaTyped && resortId === OTHER_RESORT) || (areaTyped && resortOther.trim())
+        ? checkResortName(resortOther)
+        : null
     if (resortProblem) {
       setError(t(`errors.resortName.${resortProblem.code}`, { min: MIN_RESORT_NAME_LETTERS }))
       return
@@ -909,7 +938,7 @@ export function EditListingForm({
   // Same check the create form runs, for the same reason — a pin can also be
   // dragged into the wrong country here, on a listing that was already approved.
   // See listing-geo-policy.ts; it warns, it never blocks the save.
-  const pinProblem = checkListingPin({ lat, lng, country, region })
+  const pinProblem = checkListingPin({ lat, lng, country, region: areaValue })
   const pinProblemPlace = pinProblem
     ? (() => {
         const known = REGIONS.find((r) => r.value === pinProblem.scope)
@@ -1041,28 +1070,53 @@ export function EditListingForm({
           {REGIONS.map((r) => (
             <option key={r.value} value={r.value}>{t(`regions.${r.key}`)}</option>
           ))}
+          <option value={OTHER_AREA}>{t('regionOther')}</option>
         </select>
-        <p style={{ margin: '6px 0 0', fontSize: 12.5, color: C.muted }}>{t('regionHint')}</p>
+        {areaTyped && (
+          <input
+            style={{ ...input, marginTop: 8 }}
+            value={regionOther}
+            onChange={(e) => setRegionOther(e.target.value)}
+            placeholder={t('regionOtherPlaceholder')}
+            maxLength={60}
+            required
+          />
+        )}
+        <p style={{ margin: '6px 0 0', fontSize: 12.5, color: C.muted }}>
+          {areaTyped ? t('regionOtherHint') : t('regionHint')}
+        </p>
       </div>
 
       {/* Resort / compound — narrowed to the chosen region. */}
       <div style={fieldWrap}>
         <label style={label} htmlFor="edit-resort">{t('fields.resort')}</label>
-        <select
-          id="edit-resort"
-          style={input}
-          value={resortId}
-          onChange={(e) => setResortId(e.target.value)}
-        >
-          <option value="">{t('resortNone')}</option>
-          {resorts
-            .filter((r) => !region || r.region === region)
-            .map((r) => (
-              <option key={r.id} value={r.id}>{r.name}</option>
-            ))}
-          <option value={OTHER_RESORT}>{t('resortOther')}</option>
-        </select>
-        {resortId === OTHER_RESORT && (
+        {areaTyped ? (
+          // A typed area has no catalog: only an optional free-text resort name.
+          <input
+            id="edit-resort"
+            style={input}
+            value={resortOther}
+            onChange={(e) => setResortOther(e.target.value)}
+            placeholder={t('resortOtherPlaceholder')}
+            maxLength={120}
+          />
+        ) : (
+          <select
+            id="edit-resort"
+            style={input}
+            value={resortId}
+            onChange={(e) => setResortId(e.target.value)}
+          >
+            <option value="">{t('resortNone')}</option>
+            {resorts
+              .filter((r) => !region || r.region === region)
+              .map((r) => (
+                <option key={r.id} value={r.id}>{r.name}</option>
+              ))}
+            <option value={OTHER_RESORT}>{t('resortOther')}</option>
+          </select>
+        )}
+        {!areaTyped && resortId === OTHER_RESORT && (
           <input
             style={{ ...input, marginTop: 8 }}
             value={resortOther}
@@ -1073,7 +1127,7 @@ export function EditListingForm({
           />
         )}
         <p style={{ margin: '6px 0 0', fontSize: 12.5, color: C.muted }}>
-          {resortId === OTHER_RESORT ? t('resortOtherHint') : t('resortHint')}
+          {resortId === OTHER_RESORT || areaTyped ? t('resortOtherHint') : t('resortHint')}
         </p>
       </div>
 

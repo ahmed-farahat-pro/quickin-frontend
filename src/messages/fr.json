@@ -2295,6 +2295,12 @@
           "tooFew": "Ajoutez au moins {min} photo de votre logement — une annonce sans photo, les voyageurs la dépassent."
         },
         "pinRequired": "Placez le repère sur la carte pour que les voyageurs sachent où se trouve votre logement.",
+        "areaName": {
+          "required": "Veuillez saisir le nom de la zone, ou en choisir une dans la liste.",
+          "letters": "Veuillez écrire le nom de la zone en toutes lettres — il ne peut pas contenir uniquement des symboles ou des chiffres.",
+          "tooShort": "Veuillez indiquer le nom complet de la zone — il doit contenir au moins {min} lettres.",
+          "reserved": "Veuillez saisir le vrai nom de la zone."
+        },
         "resortName": {
           "required": "Veuillez saisir le nom du resort ou de la résidence, ou choisir une autre option.",
           "letters": "Veuillez écrire le nom du resort ou de la résidence en toutes lettres — il ne peut pas contenir uniquement des symboles ou des chiffres.",
@@ -2348,6 +2354,9 @@
       "regionNone": "Aucune zone sélectionnée",
       "requiredLegend": "Les champs marqués d’un astérisque sont obligatoires.",
       "regionHint": "Les zones que les voyageurs parcourent. Facultatif — choisissez celle de votre logement.",
+      "regionOther": "Autre (à saisir)",
+      "regionOtherPlaceholder": "ex. Siwa, Fayoum, Marsa Alam",
+      "regionOtherHint": "Pas dans la liste ? Saisissez le nom de la zone tel que les voyageurs le chercheraient.",
       "regions": {
         "northCoast": "Côte Nord",
         "ainSokhna": "Ain Sokhna",
