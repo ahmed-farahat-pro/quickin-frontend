@@ -1568,7 +1568,29 @@
       "body": "Cette annonce n’est pas visible par les voyageurs pour le moment.",
       "manage": "La gérer"
     },
-    "askQuestion": "Poser une question à l’hôte"
+    "askQuestion": "Poser une question à l’hôte",
+    "review": {
+      "title": "Vérifiez votre demande",
+      "subtitle": "Un dernier coup d'œil, puis envoyez votre demande à l'hôte.",
+      "dates": "Dates",
+      "edit": "Modifier",
+      "price": "Détail du prix",
+      "hostedBy": "Hôte : {name}",
+      "noChargeTitle": "Aucun paiement pour l'instant",
+      "noChargeBody": "L'hôte examine d'abord votre demande. Vous ne payez qu'après son accord.",
+      "send": "Envoyer la demande",
+      "sending": "Envoi…"
+    },
+    "sent": {
+      "subtitleHost": "{host} va examiner votre demande pour {nights, plural, one {# nuit} other {# nuits}} à {title}.",
+      "subtitle": "L'hôte va examiner votre demande pour {nights, plural, one {# nuit} other {# nuits}} à {title}.",
+      "nextTitle": "La suite",
+      "step1": "L'hôte examine votre demande",
+      "step2": "Une fois acceptée, vous payez pour confirmer votre séjour",
+      "step3": "Faites vos valises et profitez de votre voyage !",
+      "viewBookings": "Voir mes réservations",
+      "done": "Terminé"
+    }
   },
   "listingComments": {
     "title": "Questions et commentaires",
@@ -2268,7 +2290,8 @@
         "loft": "Loft",
         "chalet": "Chalet",
         "cottage": "Cottage",
-        "guestSuite": "Suite d’invités"
+        "guestSuite": "Suite d’invités",
+        "room": "Chambre"
       },
       "photosHint": "Collez les liens des images, séparés par des virgules ou des sauts de ligne. La première devient la photo de couverture.",
       "publish": "Publier l’annonce",
@@ -2329,6 +2352,10 @@
           "notANumber": "{field} doit être un nombre.",
           "notWhole": "{field} doit être un pourcentage entier.",
           "outOfRange": "{field} doit être compris entre 0 % et {max} %."
+        },
+        "room": {
+          "bathroomRequired": "Pour une chambre, indiquez si la salle de bain est privée ou partagée",
+          "bathroomConflict": "Choisissez une salle de bain privée ou partagée"
         }
       },
       "pinHint": "Touchez la carte pour placer un repère. Les voyageurs voient une zone approximative, pas l'adresse exacte.",
@@ -2417,6 +2444,12 @@
         "flexible": "Remboursement intégral jusqu’à la veille de l’arrivée. Rien le jour même.",
         "moderate": "Remboursement intégral 5 jours ou plus avant l’arrivée, 50% ensuite. Rien le jour même.",
         "strict": "Remboursement de 50% 7 jours ou plus avant l’arrivée. Rien ensuite."
+      },
+      "roomBathroom": {
+        "label": "Salle de bain",
+        "private": "Salle de bain privée",
+        "shared": "Salle de bain partagée",
+        "hint": "Location d’une chambre : le voyageur a cette chambre pour lui et partage le reste du logement. Précisez la salle de bain."
       }
     },
     "edit": {
@@ -3308,5 +3341,13 @@
       "failed": "Impossible d’enregistrer vos informations. Réessayez.",
       "network": "Erreur réseau. Vérifiez votre connexion et réessayez."
     }
+  },
+  "roomListing": {
+    "privateRoom": "Chambre privée",
+    "privateBathroom": "Salle de bain privée",
+    "sharedBathroom": "Salle de bain partagée",
+    "notice": "Vous réservez une chambre privée dans un logement partagé, pas le logement entier.",
+    "privateBathroomNote": "La salle de bain est rien que pour vous.",
+    "sharedBathroomNote": "La salle de bain est partagée avec d’autres occupants."
   }
 }

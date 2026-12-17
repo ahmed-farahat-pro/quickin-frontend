@@ -23,6 +23,8 @@ import { useTranslations } from 'next-intl'
 import { GuestPriceHint } from '@/components/features/host/guest-price-hint'
 import dynamic from 'next/dynamic'
 import { PROPERTY_TYPES, MAX_WEB_LISTING_PHOTOS, iconForPropertyType, propertyTypeKey } from '@/lib/property-types'
+import RoomBathroomPicker from '@/components/host/room-bathroom-picker'
+import { checkRoomListing, isRoomPropertyType, isRoomBathroomTag, normalizeRoomAmenities } from '@/lib/local/listing-room-policy'
 import { REGIONS, AMENITIES } from '@/lib/listing-options'
 import { checkListingPin } from '@/lib/local/listing-geo-policy'
 import {
@@ -350,7 +352,8 @@ export function EditListingForm({
   const amenityOptions = [
     ...AMENITIES,
     ...amenities
-      .filter((a) => !AMENITIES.some((c) => c.value.toLowerCase() === a.toLowerCase()))
+      // The room's bathroom tag has its own picker, so it is not an extra chip.
+      .filter((a) => !AMENITIES.some((c) => c.value.toLowerCase() === a.toLowerCase()) && !isRoomBathroomTag(a))
       .map((a) => ({ value: a, key: '', Icon: null })),
   ]
 
@@ -658,7 +661,10 @@ export function EditListingForm({
     if (nextBathrooms !== (listing.bathrooms ?? 1)) patch.bathrooms = nextBathrooms
     if (nextGuests !== (listing.max_guests ?? 2)) patch.max_guests = nextGuests
     if (propertyType !== (listing.property_type ?? '')) patch.property_type = propertyType || null
-    if (!sameSet(amenities, listing.amenities ?? [])) patch.amenities = amenities
+    // Normalized for the type being saved: a Room keeps its one bathroom tag,
+    // any other type drops it (lib/local/listing-room-policy.ts).
+    const nextAmenities = normalizeRoomAmenities(propertyType, amenities)
+    if (!sameSet(nextAmenities, listing.amenities ?? [])) patch.amenities = nextAmenities
 
     // Full ordered set — the form owns photos, so this replaces them.
     if (photosDirty) patch.images = photos
@@ -818,6 +824,13 @@ export function EditListingForm({
         )
         return
       }
+    }
+    // A Room must say whether its bathroom is private or shared — the same rule
+    // the API runs (lib/local/listing-room-policy.ts).
+    const roomProblem = checkRoomListing(propertyType, amenities)
+    if (roomProblem) {
+      setError(t(`errors.room.${roomProblem.code}`))
+      return
     }
     // A weekend rate of 0 is a typo, not "no weekend rate" — clearing the field
     // is how you say that. Without this the patch would quietly save null.
@@ -1398,7 +1411,11 @@ export function EditListingForm({
               <button
                 key={p.value}
                 type="button"
-                onClick={() => setPropertyType(p.value)}
+                onClick={() => {
+                  setPropertyType(p.value)
+                  // A room IS the one bedroom (capacity table: room 1).
+                  if (isRoomPropertyType(p.value)) setBedrooms('1')
+                }}
                 aria-pressed={on}
                 style={{
                   display: 'flex',
@@ -1423,6 +1440,11 @@ export function EditListingForm({
           })}
         </div>
       </div>
+
+      {/* A single room has to say whether its bathroom is private or shared. */}
+      {isRoomPropertyType(propertyType) && (
+        <RoomBathroomPicker amenities={amenities} onChange={setAmenities} labelStyle={label} />
+      )}
 
       {/* Amenities — the same catalog (and the same stored values) as iOS/Android */}
       <div style={fieldWrap}>

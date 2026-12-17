@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import RoomNotice from '@/components/room-notice'
 import { useTranslations } from 'next-intl'
 import { formatPrice } from '@/lib/utils'
 import { formatDisplayPrice, fxRates, isConverted } from '@/lib/currency/display'
@@ -73,6 +74,10 @@ export default function ReservePanel({
   monthlyDiscount,
   currency,
   maxGuests,
+  title,
+  coverUrl,
+  hostName,
+  roomNotice,
 }: {
   listingId: string
   pricePerNight: number
@@ -82,6 +87,13 @@ export default function ReservePanel({
   monthlyDiscount?: number | null
   currency: string
   maxGuests: number | null
+  /** For the "Review your request" and "Request sent" dialogs. */
+  title: string
+  coverUrl?: string | null
+  hostName?: string | null
+  /** Set for a Room listing: the translated "private room, not the whole place"
+   *  line and its bathroom detail, shown before the guest commits. */
+  roomNotice?: { text: string; detail: string | null } | null
 }) {
   const t = useTranslations('listingPage')
   const tc = useTranslations('currency')
@@ -109,6 +121,8 @@ export default function ReservePanel({
   const [pets, setPets] = useState(0)
   const guests = adults + children // total headcount (infants/pets don't count)
   const [status, setStatus] = useState<Status>({ kind: 'idle' })
+  // "Review your request" — the step between Reserve and sending.
+  const [reviewOpen, setReviewOpen] = useState(false)
 
   // The authoritative price for the chosen dates, from
   // `GET /api/local/listings/:id/quote` — the same endpoint the booking is
@@ -230,6 +244,7 @@ export default function ReservePanel({
       })
 
       if (res.status === 401) {
+        setReviewOpen(false)
         setStatus({ kind: 'needsLogin' })
         return
       }
@@ -238,6 +253,8 @@ export default function ReservePanel({
 
       // Switch on the code, never the message.
       const block = bookingIdentityBlock(res.status, data)
+      // An identity refusal is answered in the panel, with its own way forward.
+      if (block) setReviewOpen(false)
       if (block?.kind === 'incomplete') {
         setStatus({ kind: 'identityIncomplete', href: COMPLETE_ACCOUNT_PATH })
         return
@@ -252,6 +269,7 @@ export default function ReservePanel({
       }
 
       if (res.status === 201) {
+        setReviewOpen(false)
         setStatus({
           kind: 'success',
           nights,
@@ -276,60 +294,20 @@ export default function ReservePanel({
   const canReserve =
     nights > 0 && guests >= 1 && status.kind !== 'loading' && !idRejected
 
-  return (
-    <div>
-      <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
-        <span style={{ fontSize: 30, fontWeight: 800, color: COLORS.burgundy }}>
-          {price(pricePerNight)}
-        </span>
-        <span style={{ fontSize: 15, color: COLORS.muted }}>{t('perNight')}</span>
-      </div>
-      <p style={{ margin: '6px 0 18px', fontSize: 13, color: COLORS.muted }}>
-        {converted
-          ? tc('approx', { currency })
-          : t('pricesIn', { currency })}
-      </p>
+  const guestSummary = [
+    `${t('guestTypes.adults')} ${adults}`,
+    children > 0 ? `${t('guestTypes.children')} ${children}` : null,
+    infants > 0 ? `${t('guestTypes.infants')} ${infants}` : null,
+    pets > 0 ? `${t('guestTypes.pets')} ${pets}` : null,
+  ].filter(Boolean).join(' · ')
+  const dateFmt = (iso: string) =>
+    iso
+      ? new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', timeZone: 'UTC' })
+          .format(new Date(`${iso}T00:00:00Z`))
+      : ''
+  const hostFirst = (hostName ?? '').trim().split(/\s+/)[0] || ''
 
-      {/* Date range picker (custom, replaces native date inputs) */}
-      <DateRangePicker
-        checkIn={checkIn}
-        checkOut={checkOut}
-        checkInLabel={t('checkIn')}
-        checkOutLabel={t('checkOut')}
-        nightsLabel={(n) => t('nightsCount', { nights: n })}
-        listingId={listingId}
-        formatNightPrice={nightPrice}
-        priceLegend={t('calendarPrices', { currency: displayPrice(1, currency, displayCurrency, fxRates).currency })}
-        lowerLabel={t('cheaperNight')}
-        higherLabel={t('pricierNight')}
-        onChange={(ci, co) => {
-          setCheckIn(ci)
-          setCheckOut(co)
-          setStatus({ kind: 'idle' })
-        }}
-      />
-
-      <div style={{ marginTop: 12 }}>
-        <label style={labelStyle}>{t('guests')}</label>
-        <div style={{ border: `1px solid rgba(42,34,32,0.14)`, borderRadius: 12, overflow: 'hidden' }}>
-          <GuestRow label={t('guestTypes.adults')} sub={t('guestTypes.adultsSub')} value={adults} min={1} max={maxGuests || 16}
-            onChange={(v) => { setAdults(v); setStatus({ kind: 'idle' }) }} />
-          <GuestRow label={t('guestTypes.children')} sub={t('guestTypes.childrenSub')} value={children} min={0}
-            max={maxGuests ? Math.max(0, maxGuests - adults) : 10}
-            onChange={(v) => { setChildren(v); setStatus({ kind: 'idle' }) }} divider />
-          <GuestRow label={t('guestTypes.infants')} sub={t('guestTypes.infantsSub')} value={infants} min={0} max={5}
-            onChange={(v) => { setInfants(v); setStatus({ kind: 'idle' }) }} divider />
-          <GuestRow label={t('guestTypes.pets')} sub={t('guestTypes.petsSub')} value={pets} min={0} max={5}
-            onChange={(v) => { setPets(v); setStatus({ kind: 'idle' }) }} divider />
-        </div>
-        {maxGuests ? (
-          <p style={{ margin: '6px 2px 0', fontSize: 12, color: COLORS.muted }}>
-            {t('maxGuests', { count: maxGuests })}
-          </p>
-        ) : null}
-      </div>
-
-      {/* Live total */}
+  const priceSummary = (
       <div
         style={{
           marginTop: 18,
@@ -418,6 +396,70 @@ export default function ReservePanel({
           </p>
         )}
       </div>
+  )
+
+  return (
+    <div>
+      <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
+        <span style={{ fontSize: 30, fontWeight: 800, color: COLORS.burgundy }}>
+          {price(pricePerNight)}
+        </span>
+        <span style={{ fontSize: 15, color: COLORS.muted }}>{t('perNight')}</span>
+      </div>
+      <p style={{ margin: '6px 0 18px', fontSize: 13, color: COLORS.muted }}>
+        {converted
+          ? tc('approx', { currency })
+          : t('pricesIn', { currency })}
+      </p>
+
+      {/* Date range picker (custom, replaces native date inputs) */}
+      <DateRangePicker
+        checkIn={checkIn}
+        checkOut={checkOut}
+        checkInLabel={t('checkIn')}
+        checkOutLabel={t('checkOut')}
+        nightsLabel={(n) => t('nightsCount', { nights: n })}
+        listingId={listingId}
+        formatNightPrice={nightPrice}
+        priceLegend={t('calendarPrices', { currency: displayPrice(1, currency, displayCurrency, fxRates).currency })}
+        lowerLabel={t('cheaperNight')}
+        higherLabel={t('pricierNight')}
+        onChange={(ci, co) => {
+          setCheckIn(ci)
+          setCheckOut(co)
+          setStatus({ kind: 'idle' })
+        }}
+      />
+
+      <div style={{ marginTop: 12 }}>
+        <label style={labelStyle}>{t('guests')}</label>
+        <div style={{ border: `1px solid rgba(42,34,32,0.14)`, borderRadius: 12, overflow: 'hidden' }}>
+          <GuestRow label={t('guestTypes.adults')} sub={t('guestTypes.adultsSub')} value={adults} min={1} max={maxGuests || 16}
+            onChange={(v) => { setAdults(v); setStatus({ kind: 'idle' }) }} />
+          <GuestRow label={t('guestTypes.children')} sub={t('guestTypes.childrenSub')} value={children} min={0}
+            max={maxGuests ? Math.max(0, maxGuests - adults) : 10}
+            onChange={(v) => { setChildren(v); setStatus({ kind: 'idle' }) }} divider />
+          <GuestRow label={t('guestTypes.infants')} sub={t('guestTypes.infantsSub')} value={infants} min={0} max={5}
+            onChange={(v) => { setInfants(v); setStatus({ kind: 'idle' }) }} divider />
+          <GuestRow label={t('guestTypes.pets')} sub={t('guestTypes.petsSub')} value={pets} min={0} max={5}
+            onChange={(v) => { setPets(v); setStatus({ kind: 'idle' }) }} divider />
+        </div>
+        {maxGuests ? (
+          <p style={{ margin: '6px 2px 0', fontSize: 12, color: COLORS.muted }}>
+            {t('maxGuests', { count: maxGuests })}
+          </p>
+        ) : null}
+      </div>
+
+      {/* Live total — only once there is a stay to price. Until then a hint
+          is the one call to action, and there is no Reserve button. */}
+      {nights > 0 ? (
+        priceSummary
+      ) : (
+        <p style={{ margin: '18px 0 0', fontSize: 13.5, color: COLORS.muted, textAlign: 'center' }}>
+          {t('pickDates')}
+        </p>
+      )}
 
       {idRejected && status.kind !== 'identityRejected' && (
         <IdentityRejectedNotice
@@ -426,9 +468,17 @@ export default function ReservePanel({
         />
       )}
 
+      {roomNotice && status.kind !== 'success' && (
+        <RoomNotice text={roomNotice.text} detail={roomNotice.detail} style={{ marginTop: 18 }} />
+      )}
+
+      {nights > 0 && status.kind !== 'success' && (
       <button
         type="button"
-        onClick={handleReserve}
+        onClick={() => {
+          if (status.kind === 'error') setStatus({ kind: 'idle' })
+          setReviewOpen(true)
+        }}
         disabled={!canReserve}
         style={{
           marginTop: 18,
@@ -447,18 +497,6 @@ export default function ReservePanel({
       >
         {status.kind === 'loading' ? t('reserving') : t('reserve')}
       </button>
-
-      {nights === 0 && status.kind === 'idle' && (
-        <p
-          style={{
-            margin: '10px 0 0',
-            fontSize: 13,
-            color: COLORS.muted,
-            textAlign: 'center',
-          }}
-        >
-          {t('pickDates')}
-        </p>
       )}
 
       {/* Feedback */}
@@ -483,7 +521,7 @@ export default function ReservePanel({
         </div>
       )}
 
-      {status.kind === 'error' && (
+      {status.kind === 'error' && !reviewOpen && (
         <div
           style={{
             marginTop: 14,
@@ -525,34 +563,169 @@ export default function ReservePanel({
         <IdentityRejectedNotice message={status.message} style={{ marginTop: 14 }} />
       )}
 
+      {reviewOpen && (
+        <Dialog onClose={() => status.kind !== 'loading' && setReviewOpen(false)} label={t('review.title')}>
+          <h2 style={{ margin: 0, fontSize: 22, fontWeight: 800, color: COLORS.ink }}>{t('review.title')}</h2>
+          <p style={{ margin: '6px 0 18px', fontSize: 14, color: COLORS.muted }}>{t('review.subtitle')}</p>
+
+          {/* The place */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 16 }}>
+            {coverUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={coverUrl} alt="" style={{ width: 64, height: 64, borderRadius: 12, objectFit: 'cover', flexShrink: 0 }} />
+            ) : (
+              <div style={{ width: 64, height: 64, borderRadius: 12, background: COLORS.tan, flexShrink: 0 }} />
+            )}
+            <div style={{ minWidth: 0 }}>
+              <div style={{ fontSize: 16, fontWeight: 700, color: COLORS.ink }}>{title}</div>
+              {hostName && (
+                <div style={{ fontSize: 13, color: COLORS.muted }}>{t('review.hostedBy', { name: hostName })}</div>
+              )}
+            </div>
+          </div>
+
+          {roomNotice && <RoomNotice text={roomNotice.text} detail={roomNotice.detail} style={{ marginBottom: 16 }} />}
+
+          {/* Your stay */}
+          <div style={{ background: COLORS.cream, borderRadius: 16, marginBottom: 18 }}>
+            <ReviewRow
+              label={t('review.dates')}
+              value={`${dateFmt(checkIn)} → ${dateFmt(checkOut)} · ${t('nightsCount', { nights })}`}
+              edit={t('review.edit')}
+              onEdit={() => setReviewOpen(false)}
+              disabled={status.kind === 'loading'}
+            />
+            <div style={{ height: 1, background: 'rgba(42,34,32,0.08)', margin: '0 14px' }} />
+            <ReviewRow
+              label={t('guests')}
+              value={guestSummary}
+              edit={t('review.edit')}
+              onEdit={() => setReviewOpen(false)}
+              disabled={status.kind === 'loading'}
+            />
+          </div>
+
+          <div style={{ fontSize: 16, fontWeight: 700, color: COLORS.ink }}>{t('review.price')}</div>
+          {priceSummary}
+
+          {/* Reassurance: nothing is charged now. */}
+          <div
+            style={{
+              display: 'flex', gap: 12, alignItems: 'flex-start', marginTop: 18,
+              padding: '14px 16px', borderRadius: 16, background: 'rgba(15,81,50,0.08)',
+            }}
+          >
+            <span aria-hidden style={{ fontSize: 18, lineHeight: 1.2, color: '#0f5132' }}>✓</span>
+            <div>
+              <div style={{ fontSize: 14.5, fontWeight: 700, color: COLORS.ink }}>{t('review.noChargeTitle')}</div>
+              <div style={{ fontSize: 13.5, color: COLORS.muted, marginTop: 2 }}>{t('review.noChargeBody')}</div>
+            </div>
+          </div>
+
+          {status.kind === 'error' && (
+            <div
+              role="alert"
+              style={{
+                marginTop: 14, padding: '12px 14px', borderRadius: 12,
+                background: 'rgba(91,15,22,0.08)', border: `1px solid rgba(91,15,22,0.2)`,
+                fontSize: 14, color: COLORS.burgundy, fontWeight: 600,
+              }}
+            >
+              {status.message}
+            </div>
+          )}
+
+          <button
+            type="button"
+            onClick={handleReserve}
+            disabled={status.kind === 'loading'}
+            style={{
+              marginTop: 18, width: '100%', padding: '15px', fontSize: 16, fontWeight: 700,
+              fontFamily: FONT, color: '#fff', background: COLORS.burgundy, border: 'none',
+              borderRadius: 14, cursor: status.kind === 'loading' ? 'wait' : 'pointer',
+              opacity: status.kind === 'loading' ? 0.75 : 1,
+            }}
+          >
+            {status.kind === 'loading' ? t('review.sending') : t('review.send')}
+          </button>
+        </Dialog>
+      )}
+
       {status.kind === 'success' && (
-        <div
-          style={{
-            marginTop: 14,
-            padding: '14px 16px',
-            borderRadius: 12,
-            background: '#0f5132',
-            color: '#fff',
-            fontSize: 14,
-          }}
-        >
-          <strong style={{ display: 'block', marginBottom: 4 }}>
-            {t('success.title')} ⏳
-          </strong>
+        <Dialog onClose={() => setStatus({ kind: 'idle' })} label={t('success.title')} centered>
+          <div style={{ textAlign: 'center' }}>
+            <div
+              aria-hidden
+              style={{
+                width: 64, height: 64, borderRadius: 999, margin: '0 auto 14px',
+                background: COLORS.burgundy, color: COLORS.cream, fontSize: 30,
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+              }}
+            >
+              ✓
+            </div>
+            <h2 style={{ margin: 0, fontSize: 22, fontWeight: 800, color: COLORS.ink }}>{t('success.title')}</h2>
+            <p style={{ margin: '8px 0 16px', fontSize: 15, color: COLORS.muted, lineHeight: 1.45 }}>
+              {hostFirst
+                ? t('sent.subtitleHost', { host: hostFirst, nights: status.nights, title })
+                : t('sent.subtitle', { nights: status.nights, title })}
+            </p>
+          </div>
+
           {/* The request that was just created — in the currency it was created
               in, never the converted estimate. */}
-          {t('success.summary', {
-            nights: status.nights,
-            total: formatPrice(status.total, currency),
-          })}
-          {' '}{t('success.awaitingApproval')}{' '}
+          <div style={{ background: COLORS.tan, borderRadius: 16, padding: '12px 14px', fontSize: 13.5, color: COLORS.muted }}>
+            <div>{dateFmt(checkIn)} → {dateFmt(checkOut)} · {guestSummary}</div>
+            <div style={{ height: 1, background: 'rgba(42,34,32,0.08)', margin: '10px 0' }} />
+            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 15 }}>
+              <span>{t('total')}</span>
+              <strong style={{ color: COLORS.burgundy }}>{formatPrice(status.total, currency)}</strong>
+            </div>
+          </div>
+
+          {/* What happens next — so a pending request doesn't feel like a dead end. */}
+          <div style={{ marginTop: 16 }}>
+            <div style={{ fontSize: 13, fontWeight: 700, color: COLORS.muted, marginBottom: 10 }}>{t('sent.nextTitle')}</div>
+            <ol style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 10 }}>
+              {[t('sent.step1'), t('sent.step2'), t('sent.step3')].map((step, i) => (
+                <li key={i} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', fontSize: 14, color: COLORS.ink }}>
+                  <span
+                    aria-hidden
+                    style={{
+                      width: 22, height: 22, flexShrink: 0, borderRadius: 999, background: COLORS.burgundy,
+                      color: '#fff', fontSize: 12, fontWeight: 700,
+                      display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
+                    }}
+                  >
+                    {i + 1}
+                  </span>
+                  {step}
+                </li>
+              ))}
+            </ol>
+          </div>
+
           <a
             href="/reservations"
-            style={{ color: '#fff', fontWeight: 700, textDecoration: 'underline' }}
+            style={{
+              display: 'block', marginTop: 20, textAlign: 'center', padding: '14px',
+              fontSize: 16, fontWeight: 700, color: '#fff', background: COLORS.burgundy,
+              borderRadius: 14, textDecoration: 'none',
+            }}
           >
-            {t('success.viewReservations')}
+            {t('sent.viewBookings')}
           </a>
-        </div>
+          <button
+            type="button"
+            onClick={() => setStatus({ kind: 'idle' })}
+            style={{
+              display: 'block', width: '100%', marginTop: 6, padding: '12px', background: 'none',
+              border: 'none', fontFamily: FONT, fontSize: 15, fontWeight: 700, color: COLORS.burgundy, cursor: 'pointer',
+            }}
+          >
+            {t('sent.done')}
+          </button>
+        </Dialog>
       )}
     </div>
   )
@@ -594,6 +767,83 @@ function GuestRow({
         <span style={{ minWidth: 16, textAlign: 'center', fontSize: 15, fontWeight: 600, color: COLORS.ink }}>{value}</span>
         <button type="button" aria-label={t('increase', { label })} disabled={value >= max}
           onClick={() => onChange(Math.min(max, value + 1))} style={round(value < max)}>+</button>
+      </div>
+    </div>
+  )
+}
+
+/** One "Dates / Guests" row of the review dialog, with an Edit link back. */
+function ReviewRow({
+  label, value, edit, onEdit, disabled,
+}: { label: string; value: string; edit: string; onEdit: () => void; disabled?: boolean }) {
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 14px' }}>
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <div style={{ ...labelStyle, marginBottom: 2 }}>{label}</div>
+        <div style={{ fontSize: 14.5, fontWeight: 600, color: COLORS.ink }}>{value}</div>
+      </div>
+      <button
+        type="button"
+        onClick={onEdit}
+        disabled={disabled}
+        style={{
+          background: 'none', border: 'none', padding: 4, fontFamily: FONT, fontSize: 14,
+          fontWeight: 700, color: COLORS.burgundy, cursor: disabled ? 'default' : 'pointer',
+          textDecoration: 'underline',
+        }}
+      >
+        {edit}
+      </button>
+    </div>
+  )
+}
+
+/** A modal over a dim backdrop: a bottom sheet on phones, a centred card on
+ *  wider screens (`centered` keeps it centred everywhere). Escape and the
+ *  backdrop close it; the page behind stops scrolling while it is open. */
+function Dialog({
+  children, onClose, label, centered,
+}: { children: React.ReactNode; onClose: () => void; label: string; centered?: boolean }) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
+    window.addEventListener('keydown', onKey)
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      document.body.style.overflow = prev
+    }
+  }, [onClose])
+  return (
+    <div
+      className={`qk-dialog${centered ? ' qk-dialog--centered' : ''}`}
+      onClick={(e) => { if (e.target === e.currentTarget) onClose() }}
+    >
+      <style>{`
+        .qk-dialog { position: fixed; inset: 0; z-index: 1000; background: rgba(20,14,12,0.5);
+          display: flex; align-items: center; justify-content: center; padding: 20px; }
+        .qk-dialog__card { background: #fff; width: 100%; max-width: 460px; max-height: calc(100vh - 40px);
+          overflow-y: auto; border-radius: 24px; padding: 24px; box-shadow: 0 24px 60px rgba(0,0,0,0.25);
+          font-family: ${FONT}; position: relative; }
+        @media (max-width: 640px) {
+          .qk-dialog:not(.qk-dialog--centered) { align-items: flex-end; padding: 0; }
+          .qk-dialog:not(.qk-dialog--centered) .qk-dialog__card { max-width: none; border-radius: 24px 24px 0 0;
+            max-height: 92vh; padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+        }
+      `}</style>
+      <div className="qk-dialog__card" role="dialog" aria-modal="true" aria-label={label}>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close"
+          style={{
+            position: 'absolute', top: 14, insetInlineEnd: 14, width: 32, height: 32, borderRadius: 999,
+            border: 'none', background: COLORS.tan, color: COLORS.ink, fontSize: 18, cursor: 'pointer', lineHeight: 1,
+          }}
+        >
+          ×
+        </button>
+        {children}
       </div>
     </div>
   )

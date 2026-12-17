@@ -4,6 +4,8 @@ import type { Booking, Dispute } from '@/lib/types'
 import { viewer, backendFetchOr } from '@/lib/backend'
 import { cookies } from 'next/headers'
 import { getLocale, getTranslations } from 'next-intl/server'
+import RoomNotice from '@/components/room-notice'
+import { isRoomPropertyType, roomBathroomOf } from '@/lib/local/listing-room-policy'
 import { getRequestOrigin } from '@/lib/site-origin'
 import { localeToBcp47, type Locale } from '@/i18n/config'
 import { formatPrice } from '@/lib/utils'
@@ -275,6 +277,7 @@ async function ReservationsList({
   // in. The guest's chosen currency gets a second, clearly-approximate line
   // under it rather than replacing the number they will actually be billed.
   const displayCurrency = await getRequestCurrency()
+  const tRoom = await getTranslations('roomListing')
   const tCurrency = await getTranslations('currency')
 
   return (
@@ -521,6 +524,18 @@ async function ReservationsList({
                 >
                   {t('guestsCount', { count: b.guests })}
                 </p>
+                {/* A Room booking is one private room in a shared home — the guest
+                    is reminded here, not only before booking. */}
+                {isRoomPropertyType(b.listing_property_type) && (() => {
+                  const bath = roomBathroomOf(b.listing_amenities)
+                  return (
+                    <RoomNotice
+                      text={tRoom('notice')}
+                      detail={bath ? tRoom(bath === 'private' ? 'privateBathroomNote' : 'sharedBathroomNote') : null}
+                      style={{ marginTop: 10 }}
+                    />
+                  )
+                })()}
                 {/* The host's number, so the guest can call about arrival. The
                     backend only fills it once the stay is confirmed AND paid —
                     render it when present, never re-derive that rule here. */}

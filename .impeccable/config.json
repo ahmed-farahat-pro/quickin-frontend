@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "src/app/ops/(console)/notifications/ops-notify.tsx"
+        ],
+        "createdAt": "2026-11-19T13:12:11.763Z",
+        "reason": "Claude: matches the established /ops console convention (alerts/ops-alerts.tsx uses the same 4px left accent on status cards)"
+      }
+    ]
+  }
+}

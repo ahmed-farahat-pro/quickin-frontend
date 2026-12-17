@@ -12,6 +12,7 @@ import {
   Mountain,
   TreePine,
   Hotel,
+  DoorOpen,
   type LucideIcon,
 } from 'lucide-react'
 
@@ -31,6 +32,8 @@ export const PROPERTY_TYPES: PropertyType[] = [
   { value: 'Chalet', key: 'chalet', Icon: Mountain },
   { value: 'Cottage', key: 'cottage', Icon: Tent },
   { value: 'Guest suite', key: 'guestSuite', Icon: Hotel },
+  // A single private room in a shared home — see lib/local/listing-room-policy.ts.
+  { value: 'Room', key: 'room', Icon: DoorOpen },
 ]
 
 /**

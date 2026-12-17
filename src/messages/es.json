@@ -1568,7 +1568,29 @@
       "body": "Ahora mismo este alojamiento no es visible para los huéspedes.",
       "manage": "Gestionarlo"
     },
-    "askQuestion": "Hazle una pregunta al anfitrión"
+    "askQuestion": "Hazle una pregunta al anfitrión",
+    "review": {
+      "title": "Revisa tu solicitud",
+      "subtitle": "Échale un vistazo y envía tu solicitud al anfitrión.",
+      "dates": "Fechas",
+      "edit": "Editar",
+      "price": "Detalle del precio",
+      "hostedBy": "Anfitrión: {name}",
+      "noChargeTitle": "Aún no se te cobrará nada",
+      "noChargeBody": "El anfitrión revisa tu solicitud primero. Solo pagas cuando la acepte.",
+      "send": "Enviar solicitud",
+      "sending": "Enviando…"
+    },
+    "sent": {
+      "subtitleHost": "{host} revisará tu solicitud de {nights, plural, one {# noche} other {# noches}} en {title}.",
+      "subtitle": "El anfitrión revisará tu solicitud de {nights, plural, one {# noche} other {# noches}} en {title}.",
+      "nextTitle": "Qué pasa ahora",
+      "step1": "El anfitrión revisa tu solicitud",
+      "step2": "Cuando la acepte, pagas para confirmar tu estancia",
+      "step3": "¡Haz las maletas y disfruta del viaje!",
+      "viewBookings": "Ver mis reservas",
+      "done": "Listo"
+    }
   },
   "listingComments": {
     "title": "Preguntas y comentarios",
@@ -2268,7 +2290,8 @@
         "loft": "Loft",
         "chalet": "Chalet",
         "cottage": "Casa de campo",
-        "guestSuite": "Suite de invitados"
+        "guestSuite": "Suite de invitados",
+        "room": "Habitación"
       },
       "photosHint": "Pega los enlaces de las imágenes, separados por comas o saltos de línea. La primera se convierte en la foto de portada.",
       "publish": "Publicar anuncio",
@@ -2329,6 +2352,10 @@
           "notANumber": "{field} debe ser un número.",
           "notWhole": "{field} debe ser un porcentaje entero.",
           "outOfRange": "{field} debe estar entre 0 % y {max} %."
+        },
+        "room": {
+          "bathroomRequired": "Para una habitación, indica si el baño es privado o compartido",
+          "bathroomConflict": "Elige baño privado o compartido"
         }
       },
       "pinHint": "Toca el mapa para colocar un pin. Los huéspedes ven una zona aproximada, no la dirección exacta.",
@@ -2417,6 +2444,12 @@
         "flexible": "Reembolso completo hasta el día anterior a la llegada. Nada el mismo día.",
         "moderate": "Reembolso completo 5 días o más antes de la llegada, 50% después. Nada el mismo día.",
         "strict": "Reembolso del 50% 7 días o más antes de la llegada. Nada después."
+      },
+      "roomBathroom": {
+        "label": "Baño",
+        "private": "Baño privado",
+        "shared": "Baño compartido",
+        "hint": "Alquilar una habitación: el huésped tiene esta habitación para sí y comparte el resto de la casa. Indica cómo es el baño."
       }
     },
     "edit": {
@@ -3308,5 +3341,13 @@
       "failed": "No pudimos guardar tus datos. Inténtalo de nuevo.",
       "network": "Error de red. Comprueba tu conexión e inténtalo de nuevo."
     }
+  },
+  "roomListing": {
+    "privateRoom": "Habitación privada",
+    "privateBathroom": "Baño privado",
+    "sharedBathroom": "Baño compartido",
+    "notice": "Estás reservando una habitación privada en una casa compartida, no el alojamiento entero.",
+    "privateBathroomNote": "El baño es solo para ti.",
+    "sharedBathroomNote": "El baño se comparte con otras personas de la casa."
   }
 }

@@ -19,6 +19,7 @@ import { cardPrice } from '@/lib/card-price'
 import { useDisplayCurrency } from '@/components/providers/display-currency-provider'
 import { DateRangePicker } from '@/components/ui/date-range-picker'
 import { PROPERTY_TYPES, iconForPropertyType } from '@/lib/property-types'
+import { isRoomPropertyType, roomBathroomOf } from '@/lib/local/listing-room-policy'
 import WishlistButton from './wishlist-button'
 
 // Leaflet must never run on the server (it reads `window` at import time), so
@@ -989,6 +990,15 @@ function ListingCard({
   const cover = listing.listing_images[0]?.url || FALLBACK_IMG
   const TypeIcon = iconForPropertyType(listing.property_type)
   const { currency: displayCurrency } = useDisplayCurrency()
+  // A Room reads "Private room · Shared bathroom" instead of the bare type, so a
+  // guest never mistakes it for a whole place (lib/local/listing-room-policy.ts).
+  const tRoom = useTranslations('roomListing')
+  const roomBathroom = isRoomPropertyType(listing.property_type) ? roomBathroomOf(listing.amenities) : null
+  const typeLabel = isRoomPropertyType(listing.property_type)
+    ? [tRoom('privateRoom'), roomBathroom ? tRoom(roomBathroom === 'private' ? 'privateBathroom' : 'sharedBathroom') : null]
+        .filter(Boolean)
+        .join(' · ')
+    : listing.property_type
   return (
     <a
       href={`/explore/${listing.id}`}
@@ -1054,7 +1064,7 @@ function ListingCard({
               padding: '4px 10px', borderRadius: 999,
             }}
           >
-            <TypeIcon size={13} strokeWidth={1.8} color={COLORS.burgundy} /> {listing.property_type}
+            <TypeIcon size={13} strokeWidth={1.8} color={COLORS.burgundy} /> {typeLabel}
           </span>
         )}
         {/* E3: staff-verified host. Inline in the chip row rather than a third

@@ -1568,7 +1568,29 @@
       "body": "This listing isn’t visible to guests right now.",
       "manage": "Manage it"
     },
-    "askQuestion": "Ask the host a question"
+    "askQuestion": "Ask the host a question",
+    "review": {
+      "title": "Review your request",
+      "subtitle": "Have a quick look, then send your request to the host.",
+      "dates": "Dates",
+      "edit": "Edit",
+      "price": "Price details",
+      "hostedBy": "Hosted by {name}",
+      "noChargeTitle": "You won't be charged yet",
+      "noChargeBody": "The host looks at your request first. You only pay once they accept.",
+      "send": "Send request",
+      "sending": "Sending…"
+    },
+    "sent": {
+      "subtitleHost": "{host} will look at your request for {nights, plural, one {# night} other {# nights}} at {title}.",
+      "subtitle": "The host will look at your request for {nights, plural, one {# night} other {# nights}} at {title}.",
+      "nextTitle": "What happens next",
+      "step1": "The host reviews your request",
+      "step2": "Once they accept, you pay to lock in your stay",
+      "step3": "Pack your bags and enjoy your trip!",
+      "viewBookings": "View my bookings",
+      "done": "Done"
+    }
   },
   "listingComments": {
     "title": "Questions & comments",
@@ -2268,7 +2290,8 @@
         "loft": "Loft",
         "chalet": "Chalet",
         "cottage": "Cottage",
-        "guestSuite": "Guest suite"
+        "guestSuite": "Guest suite",
+        "room": "Room"
       },
       "photosHint": "Paste image links, separated by commas or new lines. The first one becomes the cover photo.",
       "publish": "Publish listing",
@@ -2329,6 +2352,10 @@
           "notANumber": "{field} must be a number.",
           "notWhole": "{field} must be a whole percentage.",
           "outOfRange": "{field} must be between 0% and {max}%."
+        },
+        "room": {
+          "bathroomRequired": "For a room, please say whether the bathroom is private or shared",
+          "bathroomConflict": "Choose either a private or a shared bathroom"
         }
       },
       "pinHint": "Tap the map to drop a pin. Guests see an approximate area, not the exact address.",
@@ -2417,6 +2444,12 @@
         "flexible": "Full refund up to the day before check-in. Nothing on the day itself.",
         "moderate": "Full refund 5 or more days before check-in, 50% inside that. Nothing on the day itself.",
         "strict": "50% refund 7 or more days before check-in. Nothing inside that."
+      },
+      "roomBathroom": {
+        "label": "Bathroom",
+        "private": "Private bathroom",
+        "shared": "Shared bathroom",
+        "hint": "Renting a room: the guest gets this bedroom to themselves and shares the rest of the home. Tell them about the bathroom."
       }
     },
     "edit": {
@@ -3308,5 +3341,13 @@
       "failed": "We couldn’t save your details. Please try again.",
       "network": "Network error. Please check your connection and try again."
     }
+  },
+  "roomListing": {
+    "privateRoom": "Private room",
+    "privateBathroom": "Private bathroom",
+    "sharedBathroom": "Shared bathroom",
+    "notice": "You’re booking a private room in a shared home, not the entire place.",
+    "privateBathroomNote": "The bathroom is yours alone.",
+    "sharedBathroomNote": "The bathroom is shared with others in the home."
   }
 }

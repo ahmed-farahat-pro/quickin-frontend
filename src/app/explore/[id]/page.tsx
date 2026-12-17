@@ -8,6 +8,8 @@ import { getLocale, getTranslations } from 'next-intl/server'
 import { localeToBcp47, type Locale } from '@/i18n/config'
 import { DEFAULT_CHECK_IN_TIME, DEFAULT_CHECK_OUT_TIME, formatCheckTime } from '@/lib/local/check-times-core'
 import ReservePanel from './reserve-panel'
+import RoomNotice from '@/components/room-notice'
+import { isRoomPropertyType, roomBathroomOf } from '@/lib/local/listing-room-policy'
 import ListingComments from '@/components/listing-comments'
 import type { ListingCommentsResponse } from '@/lib/local/listing-comments-ui-core'
 import ListingLocationMap from './listing-location-map-client'
@@ -100,6 +102,22 @@ export default async function ListingDetailPage({
   const bcp47 = localeToBcp47((await getLocale()) as Locale)
   const listing = await backendFetch<Listing | null>(`/api/local/listings/${id}`, { allow404: true })
   if (!listing) notFound()
+
+  // A Room listing is one private room in a shared home — say so plainly, on the
+  // page and again in the booking review (lib/local/listing-room-policy.ts).
+  const tRoom = await getTranslations('roomListing')
+  const roomBathroom = isRoomPropertyType(listing.property_type) ? roomBathroomOf(listing.amenities) : null
+  const roomNotice = isRoomPropertyType(listing.property_type)
+    ? {
+        text: tRoom('notice'),
+        detail: roomBathroom ? tRoom(roomBathroom === 'private' ? 'privateBathroomNote' : 'sharedBathroomNote') : null,
+      }
+    : null
+  const roomLabel = isRoomPropertyType(listing.property_type)
+    ? [tRoom('privateRoom'), roomBathroom ? tRoom(roomBathroom === 'private' ? 'privateBathroom' : 'sharedBathroom') : null]
+        .filter(Boolean)
+        .join(' · ')
+    : null
 
   // Resolve the viewer: the owner gets an ownership view (no self-booking; they
   // answer questions rather than ask them) and the heart reflects their saved state.
@@ -261,8 +279,9 @@ export default async function ListingDetailPage({
           </div>
           <p style={{ margin: '10px 0 0', fontSize: 16, color: COLORS.muted }}>
             {[listing.location, listing.country].filter(Boolean).join(', ')}
-            {listing.property_type ? ` · ${listing.property_type}` : ''}
+            {roomLabel ? ` · ${roomLabel}` : listing.property_type ? ` · ${listing.property_type}` : ''}
           </p>
+          {roomNotice && <RoomNotice text={roomNotice.text} detail={roomNotice.detail} style={{ marginTop: 14 }} />}
 
           {/* Host card — click through to the host's public profile (all their stays + reviews). */}
           {listing.host_name && (
@@ -594,6 +613,10 @@ export default async function ListingDetailPage({
                 monthlyDiscount={listing.monthly_discount}
                 currency={listing.currency}
                 maxGuests={listing.max_guests}
+                title={listing.title}
+                coverUrl={images[0]?.url ?? null}
+                hostName={listing.host_name ?? null}
+                roomNotice={roomNotice}
               />
             )}
             {listing.listing_code && (

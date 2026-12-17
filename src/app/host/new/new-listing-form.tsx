@@ -12,6 +12,8 @@ import dynamic from 'next/dynamic'
 import { useTranslations } from 'next-intl'
 import { GuestPriceHint } from '@/components/features/host/guest-price-hint'
 import { PROPERTY_TYPES, MAX_WEB_LISTING_PHOTOS, propertyTypeKey } from '@/lib/property-types'
+import RoomBathroomPicker from '@/components/host/room-bathroom-picker'
+import { checkRoomListing, isRoomPropertyType, isRoomBathroomTag, normalizeRoomAmenities } from '@/lib/local/listing-room-policy'
 import { REGIONS, AMENITIES } from '@/lib/listing-options'
 import { checkListingPin } from '@/lib/local/listing-geo-policy'
 import {
@@ -552,6 +554,13 @@ export function NewListingForm({
         return
       }
     }
+    // A Room must say whether its bathroom is private or shared — the same rule
+    // the API runs (lib/local/listing-room-policy.ts).
+    const roomProblem = checkRoomListing(propertyType, amenities)
+    if (roomProblem) {
+      setError(t(`errors.room.${roomProblem.code}`))
+      return
+    }
     // Weekend pricing is optional, but a rate the host typed has to be a rate:
     // 0 used to be dropped here and the listing saved without weekend pricing at
     // all, with the day pills still lit. Same rule the API runs.
@@ -639,7 +648,7 @@ export function NewListingForm({
           region: areaValue || undefined,
           resort_id: resortIdToSend || undefined,
           resort_name: resortNameToSend.trim() || undefined,
-          amenities,
+          amenities: normalizeRoomAmenities(propertyType, amenities),
           cancellation_policy: cancellationPolicy,
           check_in_time: normalizeCheckTime(checkInTime) ?? DEFAULT_CHECK_IN_TIME,
           check_out_time: normalizeCheckTime(checkOutTime) ?? DEFAULT_CHECK_OUT_TIME,
@@ -1173,7 +1182,11 @@ export function NewListingForm({
               <button
                 key={p.value}
                 type="button"
-                onClick={() => setPropertyType(p.value)}
+                onClick={() => {
+                  setPropertyType(p.value)
+                  // A room IS the one bedroom (capacity table: room 1).
+                  if (isRoomPropertyType(p.value)) setBedrooms('1')
+                }}
                 aria-pressed={on}
                 style={{
                   display: 'flex',
@@ -1198,6 +1211,11 @@ export function NewListingForm({
           })}
         </div>
       </div>
+
+      {/* A single room has to say whether its bathroom is private or shared. */}
+      {isRoomPropertyType(propertyType) && (
+        <RoomBathroomPicker amenities={amenities} onChange={setAmenities} labelStyle={label} />
+      )}
 
       {/* Amenities — the same catalog (and the same stored values) as iOS/Android */}
       <div style={fieldWrap}>

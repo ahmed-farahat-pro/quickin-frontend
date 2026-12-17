@@ -218,6 +218,11 @@ export interface Booking {
    *  older payloads lack them — fall back to the 14:00 / 12:00 defaults. */
   check_in_time?: string
   check_out_time?: string
+  /** The booked listing's property_type and amenities — 'Room' plus a bathroom
+   *  tag means a private room in a shared home (lib/local/listing-room-policy.ts).
+   *  Optional: older payloads lack them. */
+  listing_property_type?: string | null
+  listing_amenities?: string[]
 }
 
 export interface HostApplication {
