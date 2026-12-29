@@ -18,7 +18,7 @@
 // the same way the host calendar titles its months.
 import { useMemo } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
-import { MONTHS_IN_YEAR } from '@/lib/local/listing-pricing-core'
+import { MONTHS_IN_YEAR, toAsciiPrice } from '@/lib/local/listing-pricing-core'
 import { withCommission } from '@/lib/local/commission-core'
 
 const C = {
@@ -94,15 +94,15 @@ export function SeasonalPricingFields({
               >
                 {name}
               </label>
+              {/* Text, not number: a number input refuses Arabic digits before React sees them. */}
               <input
                 id={`${idPrefix}month-${month}`}
                 style={inputStyle}
-                type="number"
-                min="0"
-                step="1"
+                type="text"
                 inputMode="numeric"
+                pattern="[0-9]*"
                 value={value}
-                onChange={(e) => onChange(month, e.target.value)}
+                onChange={(e) => onChange(month, toAsciiPrice(e.target.value))}
                 placeholder="—"
                 aria-label={name}
               />

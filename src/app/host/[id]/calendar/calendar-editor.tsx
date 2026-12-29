@@ -38,6 +38,7 @@ import {
   sweepMode,
   toggleMonthSelection,
 } from '@/lib/local/date-pricing-core'
+import { toAsciiPrice } from '@/lib/local/listing-pricing-core'
 import type { DayStatus, PriceSource, SweepMode } from '@/lib/local/date-pricing-core'
 import {
   clampMonthOffset,
@@ -651,7 +652,7 @@ export function CalendarEditor({
                   enterKeyHint="done"
                   autoComplete="off"
                   value={priceInput}
-                  onChange={(e) => { setPriceInput(e.target.value); setError(null) }}
+                  onChange={(e) => { setPriceInput(toAsciiPrice(e.target.value)); setError(null) }}
                   onKeyDown={(e) => { if (e.key === 'Enter') applyPrice() }}
                   placeholder={span ? fmtMoney(span.min) : t('pricePlaceholder')}
                   className="qkcal-input"

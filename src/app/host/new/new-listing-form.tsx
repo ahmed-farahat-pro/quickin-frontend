@@ -45,6 +45,7 @@ import {
   checkMonthlyPrices,
   checkStayDiscount,
   checkWeekendPrice,
+  toAsciiPrice,
   resolveWeekendSchedule,
   MAX_STAY_DISCOUNT,
 } from '@/lib/local/listing-pricing-core'
@@ -988,14 +989,15 @@ export function NewListingForm({
       <div className="qk-new-row" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16, ...fieldWrap }}>
         <div>
           <label style={label} htmlFor="price">{t('fields.price')}<Req /></label>
+          {/* Text, not number: a number input refuses Arabic digits before React sees them. */}
           <input
             id="price"
             style={input}
-            type="number"
-            min="1"
-            step="1"
+            type="text"
+            inputMode="numeric"
+            pattern="[0-9]*"
             value={price}
-            onChange={(e) => setPrice(e.target.value)}
+            onChange={(e) => setPrice(toAsciiPrice(e.target.value))}
             placeholder="1200"
             required
           />
@@ -1064,14 +1066,15 @@ export function NewListingForm({
       {/* Weekend pricing (optional, configurable days) */}
       <div style={fieldWrap}>
         <label style={label} htmlFor="weekendPrice">{t('fields.weekendPrice')}</label>
+        {/* Text, not number: a number input refuses Arabic digits before React sees them. */}
         <input
           id="weekendPrice"
           style={input}
-          type="number"
-          min="0"
-          step="1"
+          type="text"
+          inputMode="numeric"
+          pattern="[0-9]*"
           value={weekendPrice}
-          onChange={(e) => setWeekendPrice(e.target.value)}
+          onChange={(e) => setWeekendPrice(toAsciiPrice(e.target.value))}
           placeholder={t('placeholders.weekendPrice')}
         />
         <GuestPriceHint value={weekendPrice} rate={commissionRate} currency={currency} />
