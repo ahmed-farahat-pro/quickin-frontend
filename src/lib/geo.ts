@@ -32,7 +32,8 @@ export function stayQuote(
   checkOut: string,
   pricePerNight: number,
   weekendPrice?: number | null,
-  weekendDays?: number[] | null
+  weekendDays?: number[] | null,
+  monthlyWeekendPrices?: Record<string, number> | null
 ): { nights: number; total: number } {
   if (!checkIn || !checkOut) return { nights: 0, total: 0 }
   const start = new Date(checkIn + 'T00:00:00')
@@ -41,11 +42,16 @@ export function stayQuote(
   if (!Number.isFinite(ms) || ms <= 0) return { nights: 0, total: 0 }
   const nights = Math.round(ms / 86_400_000)
   const wend = Array.isArray(weekendDays) ? weekendDays : null
-  const hasWeekend = typeof weekendPrice === 'number' && weekendPrice > 0 && !!wend && wend.length > 0
+  const isWeekend = (day: number) => !!wend && wend.includes(day)
+  /** The month's own weekend rate, else the flat one, else the nightly price. */
+  const weekendRate = (month: number) => {
+    const rate = monthlyWeekendPrices?.[String(month)] ?? weekendPrice
+    return typeof rate === 'number' && rate > 0 ? rate : pricePerNight
+  }
   let total = 0
   const d = new Date(start)
   for (let i = 0; i < nights; i++) {
-    total += hasWeekend && wend!.includes(d.getDay()) ? (weekendPrice as number) : pricePerNight
+    total += isWeekend(d.getDay()) ? weekendRate(d.getMonth() + 1) : pricePerNight
     d.setDate(d.getDate() + 1)
   }
   return { nights, total }

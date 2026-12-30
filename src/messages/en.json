@@ -2220,6 +2220,9 @@
       "approve": "Approve",
       "working": "Working…",
       "decline": "Decline",
+      "cancel": "Cancel reservation",
+      "confirmCancel": "Cancel this reservation? The guest will be told, and the dates will be free so you can accept another request. If they already sent a transfer, Quick In will refund it. This can’t be undone.",
+      "acceptBlocked": "You already accepted another guest for these dates. Cancel that reservation to accept this one.",
       "payment": {
         "awaitingReview": "Awaiting your review",
         "paid": "Paid",
@@ -2263,6 +2266,7 @@
         "resort": "Resort / compound",
         "cancellationPolicy": "Cancellation policy",
         "seasonalPricing": "Seasonal pricing (optional)",
+        "monthWeekend": "Weekend",
         "stayDiscounts": "Length-of-stay discounts (optional)",
         "weeklyDiscount": "Weekly discount",
         "monthlyDiscount": "Monthly discount"
@@ -2277,6 +2281,7 @@
       },
       "hints": {
         "seasonalPricing": "Charge a different nightly rate in your busy months. Leave a month empty and it uses your normal price per night.",
+        "monthWeekend": "You can also set a weekend price for each month. Leave it empty and that month uses your weekend price above.",
         "weeklyDiscount": "Comes off stays of {nights} nights or more.",
         "monthlyDiscount": "Comes off stays of {nights} nights or more, instead of the weekly discount.",
         "stayDiscountsInvert": "Your monthly discount is smaller than your weekly one, so a {monthly}-night stay would cost more than a {weekly}-night one. Only one discount ever applies."
@@ -2344,6 +2349,7 @@
         "createFailed": "Could not create the listing",
         "tooManyPhotos": "You can upload up to {max} photos.",
         "photoFailed": "Couldn't process that image. Try another.",
+        "monthWeekendPriceInvalid": "The {month} weekend rate must be a number more than zero. Leave it empty to use your usual weekend price.",
         "monthPrice": {
           "notANumber": "The {month} rate must be a number. Leave it empty to use your normal price per night.",
           "notPositive": "The {month} rate must be more than zero. Leave it empty to use your normal price per night."
@@ -3171,112 +3177,6 @@
     "booking": {
       "incomplete": "Add your phone number and ID to finish setting up your account before booking.",
       "completeCta": "Complete your account"
-    }
-  },
-  "appGuide": {
-    "entry": {
-      "title": "App guide",
-      "subtitle": "Replay the tour or learn how to host",
-      "takeTour": "Take the app tour",
-      "howToHost": "How to become a host",
-      "cancel": "Cancel"
-    },
-    "buttons": {
-      "next": "Next",
-      "back": "Back",
-      "skip": "Skip",
-      "done": "Done",
-      "showMeHow": "Show me how",
-      "applyNow": "Apply now",
-      "signIn": "Sign in",
-      "close": "Close guide"
-    },
-    "stepOf": "{current} of {total}",
-    "stepLabel": "Step {current} of {total}",
-    "steps": {
-      "welcome": {
-        "title": "Welcome to QuickIn",
-        "body": "Here's a quick tour of the essentials. It takes under a minute."
-      },
-      "search": {
-        "title": "Find your stay",
-        "body": "Search by destination, then pick your dates and number of guests."
-      },
-      "regions": {
-        "title": "Browse by region",
-        "body": "Pick a region, then a resort, to narrow down the stays."
-      },
-      "filters": {
-        "title": "Filter and sort",
-        "body": "Narrow results by price, property type and more."
-      },
-      "wishlist": {
-        "title": "Save your favourites",
-        "body": "Tap the heart on any stay to keep it here for later."
-      },
-      "trips": {
-        "title": "Your bookings",
-        "body": "Your bookings, payments and receipts all live here."
-      },
-      "profile": {
-        "title": "Your profile",
-        "body": "Edit your details, change language and currency, get help — and become a host."
-      },
-      "profileSignedOut": {
-        "title": "Sign in to do more",
-        "body": "Sign in or create an account to book, save stays and host."
-      },
-      "finish": {
-        "title": "You're all set",
-        "body": "Want to earn from your place? We can show you how to become a host."
-      },
-      "finishHost": {
-        "title": "You're all set",
-        "body": "Manage your listings anytime from your profile."
-      },
-      "hostIntro": {
-        "title": "Become a host",
-        "body": "List your place on QuickIn in three steps: apply, get approved, publish."
-      },
-      "hostProfileTab": {
-        "title": "Start from your profile",
-        "body": "Everything about hosting starts on your profile."
-      },
-      "hostBecomeHost": {
-        "title": "Apply to host",
-        "body": "Tap here to open the host application."
-      },
-      "hostSignInFirst": {
-        "title": "Sign in first",
-        "body": "You need a QuickIn account before you can apply to host."
-      },
-      "hostPending": {
-        "title": "Application under review",
-        "body": "We've got your application. You'll be notified as soon as our team decides."
-      },
-      "hostAlreadyHost": {
-        "title": "You're already a host",
-        "body": "Open your host dashboard to manage listings, prices and bookings."
-      },
-      "hostRequirements": {
-        "title": "What you'll need",
-        "body": ""
-      },
-      "hostReview": {
-        "title": "Review and approval",
-        "body": "Our team checks your details and ID, usually within a day or two. You'll get a notification when you're approved."
-      },
-      "hostAfterApproval": {
-        "title": "After you're approved",
-        "body": "Open the host dashboard from your profile to add a listing, set your prices and add a payout method to get paid."
-      }
-    },
-    "requirements": {
-      "hostType": "Host type — individual, company or brokerage",
-      "nameAndId": "Full name and national ID number",
-      "phone": "An Egyptian mobile number",
-      "address": "Your address",
-      "idPhotos": "Photos of the front and back of your ID (national ID, passport or residence permit)"
     }
   },
   "signupRole": {

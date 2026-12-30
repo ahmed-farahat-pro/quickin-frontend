@@ -36,6 +36,9 @@ export interface Listing {
    *  Same projection as the prices above (guest = commission-inclusive). The
    *  backend COALESCEs a missing column to `{}`, so this is never null. */
   monthly_prices?: Record<string, number>
+  /** Weekend nightly rate per month, "1".."12" → price. Beats `weekend_price` in
+   *  the months it names. Optional: an older backend omits it. */
+  monthly_weekend_prices?: Record<string, number>
   /** Host projection only — the guest-facing twin of `monthly_prices`. */
   guest_monthly_prices?: Record<string, number>
   /** Whole percent off a stay of WEEKLY_DISCOUNT_MIN_NIGHTS or more. The

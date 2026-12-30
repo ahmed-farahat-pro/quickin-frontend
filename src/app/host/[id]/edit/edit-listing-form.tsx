@@ -46,6 +46,7 @@ import { bodyBytes, planPhotoUpload } from '@/lib/listing-photo-upload'
 import { DEFAULT_WEEKEND_DAYS } from '@/lib/geo'
 import {
   DAYS_IN_WEEK,
+  anyWeekendRate,
   checkMonthlyPrices,
   checkStayDiscount,
   checkWeekendPrice,
@@ -282,6 +283,10 @@ export function EditListingForm({
   const [monthlyPrices, setMonthlyPrices] = useState<Record<string, string>>(() =>
     seedMonthlyPrices(listing.monthly_prices)
   )
+  // The weekend rate per month, beating the flat weekendPrice in its month.
+  const [monthlyWeekendPrices, setMonthlyWeekendPrices] = useState<Record<string, string>>(() =>
+    seedMonthlyPrices(listing.monthly_weekend_prices)
+  )
   const [weeklyDiscount, setWeeklyDiscount] = useState(seedDiscount(listing.weekly_discount))
   const [monthlyDiscount, setMonthlyDiscount] = useState(seedDiscount(listing.monthly_discount))
   const [currency, setCurrency] = useState(listing.currency?.trim() || 'EGP')
@@ -368,8 +373,13 @@ export function EditListingForm({
   // the whole-week case the pills can reach this one freely, so the note under
   // them is the only warning before Save refuses.
   const typedWeekendRate = checkWeekendPrice(weekendPrice)
+  const typedWeekendMonths = checkMonthlyPrices(monthlyWeekendPrices)
   const weekendDaysMissing =
-    weekendDays.length === 0 && typedWeekendRate.ok && typedWeekendRate.value !== null
+    weekendDays.length === 0 &&
+    anyWeekendRate(
+      typedWeekendRate.ok ? typedWeekendRate.value : null,
+      typedWeekendMonths.ok ? typedWeekendMonths.value : null
+    ) !== null
 
   function toggleWeekendDay(day: number) {
     setWeekendDays((prev) => {
@@ -383,6 +393,15 @@ export function EditListingForm({
   // same as the create form.
   function setMonthPrice(month: string, value: string) {
     setMonthlyPrices((prev) => {
+      const next = { ...prev }
+      if (value.trim() === '') delete next[month]
+      else next[month] = value
+      return next
+    })
+  }
+
+  function setMonthWeekendPrice(month: string, value: string) {
+    setMonthlyWeekendPrices((prev) => {
       const next = { ...prev }
       if (value.trim() === '') delete next[month]
       else next[month] = value
@@ -626,9 +645,15 @@ export function EditListingForm({
     if (nextCheckIn && nextCheckIn !== startCheckIn) patch.check_in_time = nextCheckIn
     const nextCheckOut = normalizeCheckTime(checkOutTime)
     if (nextCheckOut && nextCheckOut !== startCheckOut) patch.check_out_time = nextCheckOut
-    // Weekend days are only meaningful alongside a weekend price — they are
+    // Weekend days are only meaningful alongside a weekend rate, flat or for a month — they are
     // saved together, and cleared together.
-    const nextWeekendDays = nextWeekendPrice ? weekendDays : null
+    const storedWeekendMonths = storedMonthlyPrices(listing.monthly_weekend_prices)
+    const weekendMonthsTyped = checkMonthlyPrices(monthlyWeekendPrices)
+    const nextWeekendMonths = weekendMonthsTyped.ok ? weekendMonthsTyped.value : storedWeekendMonths
+    if (!sameMonthlyPrices(nextWeekendMonths, storedWeekendMonths)) {
+      patch.monthly_weekend_prices = nextWeekendMonths
+    }
+    const nextWeekendDays = anyWeekendRate(nextWeekendPrice, nextWeekendMonths) !== null ? weekendDays : null
     const currentWeekendDays = listing.weekend_days ?? null
     const daysChanged =
       (nextWeekendDays === null) !== (currentWeekendDays === null) ||
@@ -690,8 +715,12 @@ export function EditListingForm({
   // problems while there IS a rate: if the host is clearing it, the days are
   // being cleared with it, and refusing that save would trap them on a form they
   // are in the middle of fixing.
+  const weekendMonthsCheck = checkMonthlyPrices(monthlyWeekendPrices)
   const weekendSchedule = resolveWeekendSchedule(
-    weekendCheck.ok ? weekendCheck.value : null,
+    anyWeekendRate(
+      weekendCheck.ok ? weekendCheck.value : null,
+      weekendMonthsCheck.ok ? weekendMonthsCheck.value : null
+    ),
     weekendDays
   )
   // Same trick again for the seasonal months and the discounts: a value that
@@ -706,6 +735,7 @@ export function EditListingForm({
     !weekendPriceOk ||
     !weekendSchedule.ok ||
     !monthsCheck.ok ||
+    !weekendMonthsCheck.ok ||
     !weeklyCheck.ok ||
     !monthlyCheck.ok
 
@@ -851,6 +881,10 @@ export function EditListingForm({
     // dropped month looks exactly like one that was never set.
     if (!monthsCheck.ok) {
       setError(t(`errors.monthPrice.${monthsCheck.problem}`, { month: monthNames[monthsCheck.month - 1] }))
+      return
+    }
+    if (!weekendMonthsCheck.ok) {
+      setError(t('errors.monthWeekendPriceInvalid', { month: monthNames[weekendMonthsCheck.month - 1] }))
       return
     }
     if (!weeklyCheck.ok) {
@@ -1355,6 +1389,9 @@ export function EditListingForm({
         <SeasonalPricingFields
           values={monthlyPrices}
           onChange={setMonthPrice}
+          weekendValues={monthlyWeekendPrices}
+          onWeekendChange={setMonthWeekendPrice}
+          weekendPrice={weekendPrice}
           currency={currency}
           commissionRate={commissionRate}
           idPrefix="edit-"

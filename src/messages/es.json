@@ -2220,6 +2220,9 @@
       "approve": "Aprobar",
       "working": "Procesando…",
       "decline": "Rechazar",
+      "cancel": "Cancelar reserva",
+      "confirmCancel": "¿Cancelar esta reserva? Se avisará al huésped y las fechas quedarán libres para que puedas aceptar otra solicitud. Si ya envió una transferencia, Quick In se la reembolsará. Esta acción no se puede deshacer.",
+      "acceptBlocked": "Ya aceptaste a otro huésped para estas fechas. Cancela esa reserva para aceptar esta.",
       "payment": {
         "awaitingReview": "Pendiente de tu revisión",
         "paid": "Pagado",
@@ -2263,6 +2266,7 @@
         "resort": "Resort / complejo",
         "cancellationPolicy": "Política de cancelación",
         "seasonalPricing": "Precios de temporada (opcional)",
+        "monthWeekend": "Fin de semana",
         "stayDiscounts": "Descuentos por estancias largas (opcional)",
         "weeklyDiscount": "Descuento semanal",
         "monthlyDiscount": "Descuento mensual"
@@ -2277,6 +2281,7 @@
       },
       "hints": {
         "seasonalPricing": "Cobra una tarifa por noche distinta en tus meses de más demanda. Si dejas un mes vacío, se usa tu precio por noche habitual.",
+        "monthWeekend": "También puedes fijar un precio de fin de semana para cada mes. Si lo dejas vacío, ese mes usa tu precio de fin de semana de arriba.",
         "weeklyDiscount": "Se aplica a estancias de {nights} noches o más.",
         "monthlyDiscount": "Se aplica a estancias de {nights} noches o más, en lugar del descuento semanal.",
         "stayDiscountsInvert": "Tu descuento mensual es menor que el semanal, así que una estancia de {monthly} noches costaría más que una de {weekly}. Solo se aplica un descuento."
@@ -2344,6 +2349,7 @@
         "createFailed": "No se pudo crear el anuncio",
         "tooManyPhotos": "Puedes subir hasta {max} fotos.",
         "photoFailed": "No se pudo procesar la imagen. Prueba con otra.",
+        "monthWeekendPriceInvalid": "La tarifa de fin de semana de {month} debe ser un número mayor que cero. Déjala vacía para usar tu precio de fin de semana habitual.",
         "monthPrice": {
           "notANumber": "La tarifa de {month} debe ser un número. Déjala vacía para usar tu precio por noche habitual.",
           "notPositive": "La tarifa de {month} debe ser mayor que cero. Déjala vacía para usar tu precio por noche habitual."
@@ -3171,112 +3177,6 @@
     "booking": {
       "incomplete": "Añade tu teléfono y tu documento para terminar de configurar tu cuenta antes de reservar.",
       "completeCta": "Completa tu cuenta"
-    }
-  },
-  "appGuide": {
-    "entry": {
-      "title": "Guía de la app",
-      "subtitle": "Repite el recorrido o aprende a ser anfitrión",
-      "takeTour": "Hacer el recorrido por la app",
-      "howToHost": "Cómo ser anfitrión",
-      "cancel": "Cancelar"
-    },
-    "buttons": {
-      "next": "Siguiente",
-      "back": "Atrás",
-      "skip": "Omitir",
-      "done": "Listo",
-      "showMeHow": "Muéstrame cómo",
-      "applyNow": "Solicitar ahora",
-      "signIn": "Iniciar sesión",
-      "close": "Cerrar guía"
-    },
-    "stepOf": "{current} de {total}",
-    "stepLabel": "Paso {current} de {total}",
-    "steps": {
-      "welcome": {
-        "title": "Te damos la bienvenida a QuickIn",
-        "body": "Este es un recorrido rápido por lo esencial. Dura menos de un minuto."
-      },
-      "search": {
-        "title": "Encuentra tu estancia",
-        "body": "Busca por destino y luego elige tus fechas y el número de huéspedes."
-      },
-      "regions": {
-        "title": "Explora por región",
-        "body": "Elige una región y luego un complejo para acotar los alojamientos."
-      },
-      "filters": {
-        "title": "Filtrar y ordenar",
-        "body": "Acota los resultados por precio, tipo de propiedad y más."
-      },
-      "wishlist": {
-        "title": "Guarda tus favoritos",
-        "body": "Toca el corazón en cualquier alojamiento para guardarlo aquí para más tarde."
-      },
-      "trips": {
-        "title": "Tus reservas",
-        "body": "Tus reservas, pagos y recibos están todos aquí."
-      },
-      "profile": {
-        "title": "Tu perfil",
-        "body": "Edita tus datos, cambia el idioma y la moneda, obtén ayuda — y hazte anfitrión."
-      },
-      "profileSignedOut": {
-        "title": "Inicia sesión para hacer más",
-        "body": "Inicia sesión o crea una cuenta para reservar, guardar alojamientos y ser anfitrión."
-      },
-      "finish": {
-        "title": "Todo listo",
-        "body": "¿Quieres ganar dinero con tu alojamiento? Te mostramos cómo ser anfitrión."
-      },
-      "finishHost": {
-        "title": "Todo listo",
-        "body": "Gestiona tus anuncios cuando quieras desde tu perfil."
-      },
-      "hostIntro": {
-        "title": "Hazte anfitrión",
-        "body": "Publica tu alojamiento en QuickIn en tres pasos: solicita, obtén la aprobación y publica."
-      },
-      "hostProfileTab": {
-        "title": "Empieza desde tu perfil",
-        "body": "Todo lo relacionado con ser anfitrión empieza en tu perfil."
-      },
-      "hostBecomeHost": {
-        "title": "Solicita ser anfitrión",
-        "body": "Toca aquí para abrir la solicitud de anfitrión."
-      },
-      "hostSignInFirst": {
-        "title": "Primero inicia sesión",
-        "body": "Necesitas una cuenta de QuickIn para poder solicitar ser anfitrión."
-      },
-      "hostPending": {
-        "title": "Solicitud en revisión",
-        "body": "Hemos recibido tu solicitud. Te avisaremos en cuanto nuestro equipo decida."
-      },
-      "hostAlreadyHost": {
-        "title": "Ya eres anfitrión",
-        "body": "Abre tu panel de anfitrión para gestionar anuncios, precios y reservas."
-      },
-      "hostRequirements": {
-        "title": "Lo que necesitarás",
-        "body": ""
-      },
-      "hostReview": {
-        "title": "Revisión y aprobación",
-        "body": "Nuestro equipo revisa tus datos y tu documento de identidad, normalmente en uno o dos días. Recibirás una notificación cuando te aprueben."
-      },
-      "hostAfterApproval": {
-        "title": "Después de la aprobación",
-        "body": "Abre el panel de anfitrión desde tu perfil para añadir un anuncio, fijar tus precios y añadir un método de cobro para recibir tus pagos."
-      }
-    },
-    "requirements": {
-      "hostType": "Tipo de anfitrión — particular, empresa o agencia",
-      "nameAndId": "Nombre completo y número de documento nacional",
-      "phone": "Un número de móvil egipcio",
-      "address": "Tu dirección",
-      "idPhotos": "Fotos del anverso y reverso de tu documento (DNI nacional, pasaporte o permiso de residencia)"
     }
   },
   "signupRole": {

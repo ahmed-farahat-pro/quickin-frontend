@@ -9,6 +9,10 @@
 //
 //     host calendar (listing_date_prices) → weekend → month → price_per_night
 //
+// Each month also takes its own weekend rate (`listings.monthly_weekend_prices`),
+// which replaces the flat weekend price in that month. The two sit in one cell so
+// a host sees at once when a busy month's weekend is cheaper than its weekdays.
+//
 // A month left empty has no opinion and falls through to the base price, which
 // is why a blank field is how a month is CLEARED — see checkMonthlyPrices in
 // lib/local/listing-pricing-core.ts, which is the rule both this and the submit
@@ -51,6 +55,9 @@ export function useMonthNames(): string[] {
 export function SeasonalPricingFields({
   values,
   onChange,
+  weekendValues,
+  onWeekendChange,
+  weekendPrice,
   currency,
   commissionRate,
   /** `edit-` on the edit form, so the two forms' input ids stay distinct. */
@@ -59,6 +66,12 @@ export function SeasonalPricingFields({
 }: {
   values: Record<string, string>
   onChange: (month: string, value: string) => void
+  /** The same map for `monthly_weekend_prices`. */
+  weekendValues: Record<string, string>
+  onWeekendChange: (month: string, value: string) => void
+  /** The flat weekend price as typed: what an empty weekend field falls back to,
+   *  so it is shown as that field's placeholder. */
+  weekendPrice: string
   currency: string
   commissionRate: number
   idPrefix?: string
@@ -70,7 +83,7 @@ export function SeasonalPricingFields({
   return (
     <div>
       <p style={{ margin: '0 0 10px', fontSize: 12.5, color: C.muted, lineHeight: 1.55 }}>
-        {t('hints.seasonalPricing')}
+        {t('hints.seasonalPricing')} {t('hints.monthWeekend')}
       </p>
       <div
         className="qk-seasonal-grid"
@@ -79,13 +92,17 @@ export function SeasonalPricingFields({
         {months.map((name, i) => {
           const month = String(i + 1)
           const value = values[month] ?? ''
-          const raw = Number(value)
+          const weekendValue = weekendValues[month] ?? ''
           // The guest-facing number, on the same terms as GuestPriceHint: hosts
           // type what they want to receive, guests are quoted that plus
           // commission. Rendered inline rather than as a second line because
           // twelve stacked hints would bury the fields they belong to.
-          const guest =
-            value.trim() && Number.isFinite(raw) && raw > 0 ? withCommission(raw, commissionRate) ?? raw : null
+          const guestPrice = (typed: string) => {
+            const raw = Number(typed)
+            return typed.trim() && Number.isFinite(raw) && raw > 0 ? withCommission(raw, commissionRate) ?? raw : null
+          }
+          const guest = guestPrice(value)
+          const weekendGuest = guestPrice(weekendValue)
           return (
             <div key={month}>
               <label
@@ -108,6 +125,26 @@ export function SeasonalPricingFields({
               />
               <p style={{ margin: '5px 0 0', fontSize: 11.5, color: guest === null ? 'transparent' : C.burgundy, minHeight: 15 }}>
                 {guest === null ? '·' : `${currency} ${guest.toLocaleString('en-US')}`}
+              </p>
+              <label
+                style={{ display: 'block', fontSize: 11.5, color: C.muted, margin: '2px 0 4px' }}
+                htmlFor={`${idPrefix}month-weekend-${month}`}
+              >
+                {t('fields.monthWeekend')}
+              </label>
+              <input
+                id={`${idPrefix}month-weekend-${month}`}
+                style={inputStyle}
+                type="text"
+                inputMode="numeric"
+                pattern="[0-9]*"
+                value={weekendValue}
+                onChange={(e) => onWeekendChange(month, toAsciiPrice(e.target.value))}
+                placeholder={weekendPrice.trim() || '—'}
+                aria-label={`${name} · ${t('fields.monthWeekend')}`}
+              />
+              <p style={{ margin: '5px 0 0', fontSize: 11.5, color: weekendGuest === null ? 'transparent' : C.burgundy, minHeight: 15 }}>
+                {weekendGuest === null ? '·' : `${currency} ${weekendGuest.toLocaleString('en-US')}`}
               </p>
             </div>
           )

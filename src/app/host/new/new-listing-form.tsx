@@ -42,6 +42,7 @@ import { bodyBytes, planPhotoUpload } from '@/lib/listing-photo-upload'
 import { DEFAULT_WEEKEND_DAYS } from '@/lib/geo'
 import {
   DAYS_IN_WEEK,
+  anyWeekendRate,
   checkMonthlyPrices,
   checkStayDiscount,
   checkWeekendPrice,
@@ -215,6 +216,8 @@ export function NewListingForm({
   // so a half-typed value isn't coerced into a price or a percentage — the
   // same treatment weekendPrice above gets.
   const [monthlyPrices, setMonthlyPrices] = useState<Record<string, string>>({})
+  // The weekend rate per month, beating the flat weekendPrice in its month.
+  const [monthlyWeekendPrices, setMonthlyWeekendPrices] = useState<Record<string, string>>({})
   const [weeklyDiscount, setWeeklyDiscount] = useState('')
   const [monthlyDiscount, setMonthlyDiscount] = useState('')
   const [currency, setCurrency] = useState('EGP')
@@ -239,8 +242,13 @@ export function NewListingForm({
   // night can ever be charged at, so it is said under the pills as the host
   // types rather than held back until they press Create.
   const typedWeekendRate = checkWeekendPrice(weekendPrice)
+  const typedWeekendMonths = checkMonthlyPrices(monthlyWeekendPrices)
   const weekendDaysMissing =
-    weekendDays.length === 0 && typedWeekendRate.ok && typedWeekendRate.value !== null
+    weekendDays.length === 0 &&
+    anyWeekendRate(
+      typedWeekendRate.ok ? typedWeekendRate.value : null,
+      typedWeekendMonths.ok ? typedWeekendMonths.value : null
+    ) !== null
 
   function toggleWeekendDay(day: number) {
     setWeekendDays((prev) => {
@@ -256,6 +264,15 @@ export function NewListingForm({
   // host has actually priced.
   function setMonthPrice(month: string, value: string) {
     setMonthlyPrices((prev) => {
+      const next = { ...prev }
+      if (value.trim() === '') delete next[month]
+      else next[month] = value
+      return next
+    })
+  }
+
+  function setMonthWeekendPrice(month: string, value: string) {
+    setMonthlyWeekendPrices((prev) => {
       const next = { ...prev }
       if (value.trim() === '') delete next[month]
       else next[month] = value
@@ -577,7 +594,15 @@ export function NewListingForm({
     // being turned ALL the way off under a rate the host typed, which used to
     // submit happily and store a weekend price no night could be charged at.
     // Same rule the API runs — see lib/local/listing-pricing-core.ts.
-    const weekendSchedule = resolveWeekendSchedule(weekend.value, weekendDays)
+    const weekendMonths = checkMonthlyPrices(monthlyWeekendPrices)
+    if (!weekendMonths.ok) {
+      setError(t('errors.monthWeekendPriceInvalid', { month: monthNames[weekendMonths.month - 1] }))
+      return
+    }
+    const weekendSchedule = resolveWeekendSchedule(
+      anyWeekendRate(weekend.value, weekendMonths.value),
+      weekendDays
+    )
     if (!weekendSchedule.ok) {
       setError(t(`errors.weekendDays.${weekendSchedule.problem}`))
       return
@@ -638,6 +663,7 @@ export function NewListingForm({
           weekend_price,
           weekend_days: weekendSchedule.days ?? undefined,
           monthly_prices: months.value,
+          monthly_weekend_prices: weekendMonths.value,
           weekly_discount: weekly.value,
           monthly_discount: monthly.value,
           currency: currency.trim() || 'EGP',
@@ -1128,6 +1154,9 @@ export function NewListingForm({
         <SeasonalPricingFields
           values={monthlyPrices}
           onChange={setMonthPrice}
+          weekendValues={monthlyWeekendPrices}
+          onWeekendChange={setMonthWeekendPrice}
+          weekendPrice={weekendPrice}
           currency={currency}
           commissionRate={commissionRate}
           inputStyle={input}

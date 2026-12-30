@@ -429,6 +429,8 @@ interface PendingProof {
   submitted_at: string
   check_in: string
   check_out: string
+  /** 'cancelled' when the stay was called off while the transfer was under review. */
+  booking_status?: string
 }
 
 /**
@@ -546,6 +548,12 @@ function PendingPaymentsQueue({ initial }: { initial: PendingProof[] | null }) {
                 EGP {Math.round(Number(r.amount) || 0).toLocaleString()}
               </strong>
             </div>
+
+            {r.booking_status === 'cancelled' && (
+              <p style={{ margin: '10px 0 0', fontSize: 13, fontWeight: 700, color: '#b3261e' }}>
+                This reservation was cancelled. If the money arrived, accept it: the guest then moves to Refunds.
+              </p>
+            )}
 
             <div style={{ display: 'flex', gap: 8, marginTop: 12, flexWrap: 'wrap' }}>
               <button type="button" onClick={() => showProof(r.booking_id)} style={ghostBtn}>
@@ -1148,6 +1156,7 @@ interface Dispute {
   dispute_note: string | null
   submitted_at: string | null
   disputed_at: string | null
+  booking_status?: string
 }
 
 interface ProofState {
@@ -1299,6 +1308,12 @@ function DisputesQueue({ initial }: { initial: Dispute[] | null }) {
                     {d.total_price}
                   </div>
                 </div>
+
+                {d.booking_status === 'cancelled' && (
+                  <p style={{ margin: '10px 0 0', fontSize: 13, fontWeight: 700, color: '#b3261e' }}>
+                    This reservation was cancelled. If the money arrived, approve it: the guest then moves to Refunds.
+                  </p>
+                )}
 
                 {d.reject_reason && (
                   <p style={{ margin: '10px 0 0', fontSize: 13.5, color: C.ink }}>

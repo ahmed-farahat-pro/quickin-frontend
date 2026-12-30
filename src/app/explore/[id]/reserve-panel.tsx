@@ -9,6 +9,7 @@ import { displayPrice } from '@/lib/local/currency-core'
 import { formatDayPrice } from '@/lib/local/booking-calendar-core'
 import { useDisplayCurrency } from '@/components/providers/display-currency-provider'
 import { stayQuote } from '@/lib/geo'
+import { anyWeekendRate } from '@/lib/local/listing-pricing-core'
 import { nightsOfStay, stayDiscountPercent } from '@/lib/local/date-pricing-core'
 import type { PriceSource } from '@/lib/local/date-pricing-core'
 import { roundUpToStep } from '@/lib/local/commission-core'
@@ -70,6 +71,7 @@ export default function ReservePanel({
   pricePerNight,
   weekendPrice,
   weekendDays,
+  monthlyWeekendPrices,
   weeklyDiscount,
   monthlyDiscount,
   currency,
@@ -83,6 +85,7 @@ export default function ReservePanel({
   pricePerNight: number
   weekendPrice?: number | null
   weekendDays?: number[] | null
+  monthlyWeekendPrices?: Record<string, number> | null
   weeklyDiscount?: number | null
   monthlyDiscount?: number | null
   currency: string
@@ -202,7 +205,7 @@ export default function ReservePanel({
   // arrives (and if it never does). It knows the base and weekend rates and both
   // length-of-stay rates, which covers every listing whose host has not touched
   // their calendar.
-  const local = stayQuote(checkIn, checkOut, pricePerNight, weekendPrice, weekendDays)
+  const local = stayQuote(checkIn, checkOut, pricePerNight, weekendPrice, weekendDays, monthlyWeekendPrices)
   const subtotal = liveQuote ? liveQuote.subtotal : local.total
   /** The length-of-stay discount, in whole percent. Off the quote when we have
    *  one; otherwise the shared rule, run on the listing's own two rates — so the
@@ -220,7 +223,7 @@ export default function ReservePanel({
       : subtotal
   const discountAmount = subtotal - total
 
-  const weekendActive = typeof weekendPrice === 'number' && weekendPrice > 0 && !!weekendDays && weekendDays.length > 0
+  const weekendActive = anyWeekendRate(weekendPrice, monthlyWeekendPrices) !== null && !!weekendDays && weekendDays.length > 0
   /** Itemise only when the nights actually differ. A stay at one flat rate reads
    *  better as "3,000 × 3 nights" than as the same number written three times. */
   const varies = !!breakdown && breakdown.some((n) => n.price !== breakdown[0].price)

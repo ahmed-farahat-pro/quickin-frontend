@@ -3,6 +3,7 @@
 // Incoming reservations for the host: fetches GET /api/local/host/bookings and
 // renders each request with Approve / Decline buttons that PATCH
 // /api/local/bookings/[id] { status: 'confirm' | 'reject' } and refresh the list.
+// An accepted reservation can be called off ({ status: 'cancel' }) until it is paid.
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslations, useLocale } from 'next-intl'
 import { ShimmerStyles, SkeletonRow } from '@/components/ui/skeleton-block'
@@ -61,6 +62,11 @@ interface HostBooking {
   /** Percent of the total refunded on cancel (0–100); null when never cancelled.
    *  Splits the Cancelled chip into Cancelled / Refunded / Partially refunded. */
   refund_percent?: number | null
+  /** Pending, but another guest is already accepted for overlapping nights, so
+   *  approving answers 409 until that reservation is cancelled. */
+  accept_blocked?: boolean
+  /** Accepted and not yet paid. The server decides; never re-derive it here. */
+  host_can_cancel?: boolean
 }
 
 // BCP47 mapping mirrors the app's i18n config so dates render in the active locale.
@@ -252,7 +258,7 @@ export function HostReservations() {
   }, [load])
 
   // Legacy confirm/reject for bookings WITHOUT a transfer screenshot.
-  async function decide(id: string, status: 'confirm' | 'reject') {
+  async function decide(id: string, status: 'confirm' | 'reject' | 'cancel') {
     setBusyId(id)
     setRowError(null)
     try {
@@ -287,6 +293,10 @@ export function HostReservations() {
   }
   function decline(b: HostBooking) {
     return decide(b.id, 'reject')
+  }
+  function cancelAccepted(b: HostBooking) {
+    if (!confirm(t('confirmCancel'))) return
+    return decide(b.id, 'cancel')
   }
 
   // A host's whole reservation list. SkeletonRow is already the thumbnail + two
@@ -463,11 +473,15 @@ export function HostReservations() {
               </p>
             )}
 
+            {b.status === 'pending' && b.accept_blocked && (
+              <p style={{ margin: '12px 0 0', fontSize: 13, color: C.muted }}>{t('acceptBlocked')}</p>
+            )}
+
             {b.status === 'pending' && (
               <div style={{ display: 'flex', gap: 10, marginTop: 14, flexWrap: 'wrap' }}>
                 <button
                   onClick={() => approve(b)}
-                  disabled={busyId === b.id}
+                  disabled={busyId === b.id || b.accept_blocked}
                   style={{
                     background: C.burgundy,
                     color: '#fff',
@@ -476,8 +490,8 @@ export function HostReservations() {
                     padding: '9px 22px',
                     fontWeight: 700,
                     fontSize: 14,
-                    cursor: busyId === b.id ? 'default' : 'pointer',
-                    opacity: busyId === b.id ? 0.7 : 1,
+                    cursor: busyId === b.id || b.accept_blocked ? 'default' : 'pointer',
+                    opacity: b.accept_blocked ? 0.45 : busyId === b.id ? 0.7 : 1,
                     fontFamily: 'inherit',
                   }}
                 >
@@ -500,6 +514,29 @@ export function HostReservations() {
                   }}
                 >
                   {t('decline')}
+                </button>
+              </div>
+            )}
+
+            {b.host_can_cancel && (
+              <div style={{ marginTop: 14 }}>
+                <button
+                  onClick={() => cancelAccepted(b)}
+                  disabled={busyId === b.id}
+                  style={{
+                    background: '#fff',
+                    color: '#b3261e',
+                    border: '1px solid rgba(179,38,30,0.4)',
+                    borderRadius: 999,
+                    padding: '9px 22px',
+                    fontWeight: 700,
+                    fontSize: 14,
+                    cursor: busyId === b.id ? 'default' : 'pointer',
+                    opacity: busyId === b.id ? 0.7 : 1,
+                    fontFamily: 'inherit',
+                  }}
+                >
+                  {busyId === b.id ? t('working') : t('cancel')}
                 </button>
               </div>
             )}
