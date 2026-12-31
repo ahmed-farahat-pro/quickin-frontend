@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { pageMetadata } from '@/lib/seo'
 
 // Public About page. The explore footer ("Our story") and the Android / iOS
 // Profile → "About Quick In" rows have always opened /about, but the route did
@@ -12,11 +13,15 @@ import type { Metadata } from 'next'
 const C = { burgundy: '#5B0F16', cream: '#F6F1E6', tan: '#EFE6D8', ink: '#2A2220', muted: '#6B6055' }
 const FONT = '"DM Sans", ui-sans-serif, system-ui, -apple-system, sans-serif'
 
-export const metadata: Metadata = {
+// The same text whichever locale prefix it is opened under, so English is canonical.
+export const metadata: Metadata = pageMetadata({
+  path: '/about',
+  locale: 'en',
+  available: ['en'],
   title: 'About Us | عن كويك إن',
   description:
     'Quick In is a local Egyptian platform that makes it easy to find, list and book rental units — one simple digital experience for hosts and guests.',
-}
+})
 
 function P({ children, muted, ar }: { children: React.ReactNode; muted?: boolean; ar?: boolean }) {
   return (

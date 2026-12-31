@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { pageMetadata } from '@/lib/seo'
 import { getLocale } from 'next-intl/server'
 import { localizePathname } from '@/lib/i18n/pathname'
 import { termsAr, termsEn, type Agreement, type Block } from './content'
@@ -15,13 +16,18 @@ const FONT_EN = '"DM Sans", ui-sans-serif, system-ui, -apple-system, sans-serif'
 const FONT_AR = 'var(--font-noto-sans-arabic), ui-sans-serif, system-ui, sans-serif'
 
 export async function generateMetadata(): Promise<Metadata> {
-  const ar = (await getLocale()) === 'ar'
-  return {
+  const locale = await getLocale()
+  const ar = locale === 'ar'
+  return pageMetadata({
+    path: '/terms',
+    locale,
+    // French and Spanish visitors are shown the English terms.
+    available: ['en', 'ar'],
     title: ar ? termsAr.title : termsEn.title,
     description: ar
       ? 'شروط استخدام منصة كويك إن للمؤجرين والمستأجرين.'
       : 'The agreements governing how hosts and guests use the Quick In platform.',
-  }
+  })
 }
 
 function BlockView({ block }: { block: Block }) {

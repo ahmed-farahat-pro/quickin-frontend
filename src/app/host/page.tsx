@@ -8,6 +8,7 @@ import { viewer, backendFetchOr } from '@/lib/backend'
 import { cookies } from 'next/headers'
 import { getLocale, getTranslations } from 'next-intl/server'
 import { formatPrice } from '@/lib/utils'
+import { pageMetadata } from '@/lib/seo'
 import { HostReservations } from './host-reservations'
 import { HostTabs, HostListingsFilter, type HostListingStatus } from './host-tabs'
 import { ListingStatusChip } from './listing-status-chip'
@@ -21,11 +22,20 @@ import { HostQuickActions } from './host-quick-actions'
 export const dynamic = 'force-dynamic'
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations('hostPage')
+  const [t, locale, user] = await Promise.all([getTranslations('hostPage'), getLocale(), viewer()])
+  // Signed out, this is the "list your property" pitch, and owners search for that.
+  // Signed in, it is a private dashboard.
+  if (!user) {
+    return pageMetadata({
+      path: '/host',
+      locale,
+      title: t('meta.publicTitle'),
+      description: t('meta.publicDescription'),
+    })
+  }
   return {
     title: t('meta.title'),
     description: t('meta.description'),
-    alternates: { canonical: '/host' },
     robots: { index: false, follow: true },
   }
 }

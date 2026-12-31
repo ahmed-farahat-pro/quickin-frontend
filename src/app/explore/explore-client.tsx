@@ -9,18 +9,14 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import dynamic from 'next/dynamic'
 import { useLocale, useTranslations } from 'next-intl'
 import {
-  MapPin, Users, Search as SearchIcon, Sparkles, Star, SlidersHorizontal,
+  MapPin, Users, Search as SearchIcon, Sparkles, SlidersHorizontal,
   Waves, Sunrise, Wind, Landmark, Building2, Pyramid, Anchor, Umbrella, Fish, Sailboat, Shell, Mountain,
   Compass, type LucideIcon,
 } from 'lucide-react'
 import type { Listing } from '@/lib/types'
-import { formatDisplayPrice } from '@/lib/currency/display'
-import { cardPrice } from '@/lib/card-price'
-import { useDisplayCurrency } from '@/components/providers/display-currency-provider'
 import { DateRangePicker } from '@/components/ui/date-range-picker'
-import { PROPERTY_TYPES, iconForPropertyType } from '@/lib/property-types'
-import { isRoomPropertyType, roomBathroomOf } from '@/lib/local/listing-room-policy'
-import WishlistButton from './wishlist-button'
+import { PROPERTY_TYPES } from '@/lib/property-types'
+import { ListingCard, ListingCardStyles } from './listing-card'
 
 // Leaflet must never run on the server (it reads `window` at import time), so
 // the map is a client-only dynamic import with SSR disabled.
@@ -50,27 +46,6 @@ const ListingsMap = dynamic(() => import('./listings-map'), {
   ssr: false,
   loading: () => <MapLoading />,
 })
-
-const FALLBACK_IMG =
-  'https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=1200&q=80'
-
-// Listing <img> that swaps to a boutique fallback when the source 404s/errors.
-// Exported so the (server-rendered) detail page can reuse it as a client island.
-export function FallbackImg({
-  fallback = FALLBACK_IMG,
-  ...props
-}: React.ImgHTMLAttributes<HTMLImageElement> & { fallback?: string }) {
-  return (
-    // eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text
-    <img
-      {...props}
-      onError={(e) => {
-        e.currentTarget.onerror = null
-        e.currentTarget.src = fallback
-      }}
-    />
-  )
-}
 
 const COLORS = {
   burgundy: '#5B0F16',
@@ -412,9 +387,8 @@ export default function ExploreClient({ initialListings, initialFilters, destina
 
   return (
     <>
+      <ListingCardStyles />
       <style>{`
-        @keyframes qkFadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-
         @media (max-width: 760px) {
           .qk-search-grid {
             grid-template-columns: 1fr 1fr !important;
@@ -452,21 +426,6 @@ export default function ExploreClient({ initialListings, initialFilters, destina
           .qk-status-controls { width: 100%; justify-content: space-between !important; }
         }
 
-        /* Card hover life. */
-        .qk-card { transition: transform .22s ease, box-shadow .22s ease; will-change: transform; min-width: 0; }
-        /* Same reason as the host dashboard's card title: a 200-character title
-           with no spaces is one word, and a grid item sized by min-content lets
-           it widen its track and break the row. Break inside it and clamp. */
-        .qk-card-title, .qk-card-loc {
-          overflow-wrap: anywhere;
-          display: -webkit-box;
-          -webkit-box-orient: vertical;
-          -webkit-line-clamp: 2;
-          overflow: hidden;
-        }
-        .qk-card:hover { transform: translateY(-6px); box-shadow: 0 18px 40px rgba(42,34,32,0.16); }
-        .qk-card:hover .qk-card-img { transform: scale(1.07); }
-        .qk-card-img { transition: transform .5s cubic-bezier(.2,.7,.2,1); }
         .qk-card-cta { transition: background .16s ease; }
 
         /* Scroll-minimise of the hero copy on desktop. */
@@ -927,7 +886,6 @@ export default function ExploreClient({ initialListings, initialFilters, destina
                 listing={listing}
                 saved={savedSet.has(listing.id)}
                 index={i}
-                t={t}
               />
             ))}
           </div>
@@ -973,122 +931,6 @@ function CategoryChip({
       <Icon size={23} strokeWidth={1.7} color={active ? COLORS.burgundy : COLORS.muted} />
       <span style={{ whiteSpace: 'nowrap' }}>{label}</span>
     </button>
-  )
-}
-
-function ListingCard({
-  listing, saved, index, t,
-}: {
-  listing: Listing
-  saved: boolean
-  index: number
-  t: ReturnType<typeof useTranslations>
-}) {
-  const cover = listing.listing_images[0]?.url || FALLBACK_IMG
-  const TypeIcon = iconForPropertyType(listing.property_type)
-  const { currency: displayCurrency } = useDisplayCurrency()
-  // A Room reads "Private room · Shared bathroom" instead of the bare type, so a
-  // guest never mistakes it for a whole place (lib/local/listing-room-policy.ts).
-  const tRoom = useTranslations('roomListing')
-  const roomBathroom = isRoomPropertyType(listing.property_type) ? roomBathroomOf(listing.amenities) : null
-  const typeLabel = isRoomPropertyType(listing.property_type)
-    ? [tRoom('privateRoom'), roomBathroom ? tRoom(roomBathroom === 'private' ? 'privateBathroom' : 'sharedBathroom') : null]
-        .filter(Boolean)
-        .join(' · ')
-    : listing.property_type
-  return (
-    <a
-      href={`/explore/${listing.id}`}
-      className="qk-card"
-      style={{
-        display: 'block',
-        background: '#fff',
-        borderRadius: 22,
-        overflow: 'hidden',
-        textDecoration: 'none',
-        color: 'inherit',
-        boxShadow: '0 6px 24px rgba(42,34,32,0.08)',
-        border: '1px solid rgba(42,34,32,0.05)',
-        cursor: 'pointer',
-        animation: `qkFadeUp .5s ease both`,
-        animationDelay: `${Math.min(index, 8) * 45}ms`,
-      }}
-    >
-      <div style={{ position: 'relative', width: '100%', aspectRatio: '4 / 3', overflow: 'hidden', background: COLORS.tan }}>
-        <img
-          src={cover}
-          alt={listing.title}
-          loading="lazy"
-          className="qk-card-img"
-          onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = FALLBACK_IMG }}
-          style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
-        />
-        {listing.is_guest_favorite && (
-          <span
-            style={{
-              position: 'absolute', top: 14, left: 14,
-              background: 'rgba(255,255,255,0.94)', color: COLORS.burgundy,
-              fontSize: 12, fontWeight: 600, letterSpacing: '0.01em',
-              padding: '6px 12px', borderRadius: 999,
-              boxShadow: '0 2px 8px rgba(42,34,32,0.14)',
-              display: 'inline-flex', alignItems: 'center', gap: 5,
-            }}
-          >
-            <Star size={12} fill={COLORS.burgundy} /> {t('card.guestFavorite')}
-          </span>
-        )}
-        <span style={{ position: 'absolute', top: 12, right: 12 }}>
-          <WishlistButton listingId={listing.id} initialSaved={saved} />
-        </span>
-      </div>
-
-      <div style={{ padding: '16px 18px 20px' }}>
-        <h2 className="qk-card-title" title={listing.title} style={{ margin: 0, fontSize: 17.5, fontWeight: 600, lineHeight: 1.3, color: COLORS.ink }}>
-          {listing.title}
-        </h2>
-        {listing.location && (
-          <p style={{ margin: '6px 0 0', fontSize: 13.5, color: COLORS.muted, display: 'flex', alignItems: 'center', gap: 5, minWidth: 0 }}>
-            <MapPin size={13} style={{ flex: '0 0 auto' }} /> <span className="qk-card-loc">{listing.location}</span>
-          </p>
-        )}
-        {listing.property_type && (
-          <span
-            style={{
-              display: 'inline-flex', alignItems: 'center', gap: 6,
-              marginTop: 10,
-              background: COLORS.cream, color: COLORS.ink,
-              fontSize: 12, fontWeight: 600,
-              padding: '4px 10px', borderRadius: 999,
-            }}
-          >
-            <TypeIcon size={13} strokeWidth={1.8} color={COLORS.burgundy} /> {typeLabel}
-          </span>
-        )}
-        {/* E3: staff-verified host. Inline in the chip row rather than a third
-            floating overlay — the photo corners already carry Guest favourite and
-            the wishlist button. */}
-        {listing.host_verified && (
-          <span
-            style={{
-              display: 'inline-flex', alignItems: 'center', gap: 4,
-              marginTop: 10, marginLeft: listing.property_type ? 6 : 0,
-              background: '#e7f5ec', color: '#177245',
-              fontSize: 11, fontWeight: 700,
-              padding: '4px 10px', borderRadius: 999,
-            }}
-          >
-            ✓ {t('card.verifiedHost')}
-          </span>
-        )}
-        <p style={{ margin: '12px 0 0', fontSize: 15, color: COLORS.ink }}>
-          <span style={{ fontWeight: 700, color: COLORS.burgundy, fontSize: 17 }}>
-            {/* The lowest night, not the base rate — see lib/card-price.ts. */}
-            {t('card.fromPrice', { price: formatDisplayPrice(cardPrice(listing), listing.currency, displayCurrency) })}
-          </span>{' '}
-          <span style={{ color: COLORS.muted }}>{t('card.perNight')}</span>
-        </p>
-      </div>
-    </a>
   )
 }
 

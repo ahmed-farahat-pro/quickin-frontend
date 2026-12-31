@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { pageMetadata } from '@/lib/seo'
 import { CONTACT_EMAIL, CONTACT_EMAIL_HREF, CONTACT_PHONES } from '@/lib/contact'
 
 // Public privacy policy. The explore footer has always linked here (and the app
@@ -16,11 +17,15 @@ const FONT = '"DM Sans", ui-sans-serif, system-ui, -apple-system, sans-serif'
 
 const LAST_UPDATED = '21 August 2026'
 
-export const metadata: Metadata = {
+// The same text whichever locale prefix it is opened under, so English is canonical.
+export const metadata: Metadata = pageMetadata({
+  path: '/privacy',
+  locale: 'en',
+  available: ['en'],
   title: 'Privacy Policy',
   description:
     'How Quick In collects, uses, stores and protects your personal data — and how to access or delete it.',
-}
+})
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (

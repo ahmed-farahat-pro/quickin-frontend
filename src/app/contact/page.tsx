@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { pageMetadata } from '@/lib/seo'
 import {
   IconBrandFacebook,
   IconBrandInstagram,
@@ -29,10 +30,14 @@ import { ContactForm } from './contact-form'
 const C = { burgundy: '#5B0F16', cream: '#F6F1E6', tan: '#EFE6D8', ink: '#2A2220', muted: '#6B6055' }
 const FONT = '"DM Sans", ui-sans-serif, system-ui, -apple-system, sans-serif'
 
-export const metadata: Metadata = {
+// The same text whichever locale prefix it is opened under, so English is canonical.
+export const metadata: Metadata = pageMetadata({
+  path: '/contact',
+  locale: 'en',
+  available: ['en'],
   title: 'Contact Us | تواصل معانا',
   description: 'Have a question? Reach Quick In by email, phone, WhatsApp or social media, or send us a message.',
-}
+})
 
 function Label({ en, ar }: { en: string; ar: string }) {
   return (

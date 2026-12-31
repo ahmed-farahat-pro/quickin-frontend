@@ -17,7 +17,8 @@
 import type { Metadata } from 'next'
 import { backendFetchOr } from '@/lib/backend'
 import Image from 'next/image'
-import { getTranslations } from 'next-intl/server'
+import { getLocale, getTranslations } from 'next-intl/server'
+import { pageMetadata } from '@/lib/seo'
 import {
   IconBrandInstagram,
   IconBrandTiktok,
@@ -40,19 +41,12 @@ import { getBaseUrl } from '@/lib/utils'
 export const revalidate = 300
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations('linksPage')
+  const [t, locale] = await Promise.all([getTranslations('linksPage'), getLocale()])
   return {
+    ...pageMetadata({ path: '/links', locale, title: t('meta.title'), description: t('meta.description') }),
     // `absolute` opts out of the root layout's "%s | Quick In" template — the
     // title already says Quick In, and the tab is read straight off a bio link.
     title: { absolute: t('meta.title') },
-    description: t('meta.description'),
-    alternates: { canonical: '/links' },
-    openGraph: {
-      title: t('meta.title'),
-      description: t('meta.description'),
-      url: `${getBaseUrl()}/links`,
-      images: ['/logo-icon.png'],
-    },
   }
 }
 

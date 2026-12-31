@@ -1365,10 +1365,9 @@
   },
   "explorePage": {
     "meta": {
-      "title": "Explore boutique stays",
-      "description": "Browse a curated collection of hand-picked homes — from lakeside villas to desert hideaways. Search by location, dates, and guests.",
-      "ogTitle": "Explore boutique stays | Quick In",
-      "ogDescription": "Browse a curated collection of hand-picked homes — from lakeside villas to desert hideaways."
+      "title": "Chalets & apartments for rent in Egypt",
+      "description": "Rent chalets, apartments and studios by the night on the North Coast, in Ain Sokhna, New Cairo and more. Search by place, dates and guests.",
+      "ogTitle": "Chalets & apartments for rent in Egypt | Quick In"
     },
     "logoAlt": "Quick In",
     "nav": {
@@ -1390,8 +1389,8 @@
       "contact": "Contact"
     },
     "hero": {
-      "title": "Find your next boutique stay",
-      "subtitle": "A curated collection of hand-picked homes — from lakeside villas to desert hideaways.",
+      "title": "Chalets and apartments for rent in Egypt",
+      "subtitle": "Holiday homes by the night on the North Coast, in Ain Sokhna, New Cairo and beyond.",
       "badge": "Handpicked boutique stays"
     },
     "search": {
@@ -1451,7 +1450,8 @@
         "privacy": "Privacy",
         "sitemap": "Sitemap"
       },
-      "whatsapp": "Chat on WhatsApp"
+      "whatsapp": "Chat on WhatsApp",
+      "destinations": "Destinations"
     },
     "notFound": {
       "title": "This stay slipped away",
@@ -1482,8 +1482,10 @@
     "meta": {
       "notFoundTitle": "Stay not found",
       "notFoundDescription": "This boutique stay could not be found. Browse other curated homes on Quick In.",
-      "descriptionWithPlace": "A boutique stay in {place} from {price} / night on Quick In.",
-      "description": "A boutique stay from {price} / night on Quick In."
+      "descriptionWithPlace": "{type} for rent in {place} from {price} per night.",
+      "description": "{type} for rent from {price} per night on Quick In.",
+      "seoTitle": "{title} – {beds, plural, =0 {{type}} one {#-bedroom {type}} other {#-bedroom {type}}} in {place}",
+      "stay": "Stay"
     },
     "backToExplore": "Back to Explore",
     "photoAlt": "{title} photo {index}",
@@ -1590,7 +1592,9 @@
       "step3": "Pack your bags and enjoy your trip!",
       "viewBookings": "View my bookings",
       "done": "Done"
-    }
+    },
+    "allStays": "All stays",
+    "moreInRegion": "More stays in {region}"
   },
   "listingComments": {
     "title": "Questions & comments",
@@ -2092,7 +2096,9 @@
   "hostPage": {
     "meta": {
       "title": "Host dashboard — Quick In",
-      "description": "Manage your Quick In listings and respond to reservation requests."
+      "description": "Manage your Quick In listings and respond to reservation requests.",
+      "publicTitle": "List your property for holiday rental in Egypt",
+      "publicDescription": "Rent out your chalet or apartment on Quick In. List for free, set your own nightly price and approve every guest yourself."
     },
     "backToExplore": "Back to explore",
     "perNight": "/ night",
@@ -3249,5 +3255,28 @@
     "notice": "You’re booking a private room in a shared home, not the entire place.",
     "privateBathroomNote": "The bathroom is yours alone.",
     "sharedBathroomNote": "The bathroom is shared with others in the home."
+  },
+  "areaPage": {
+    "allStays": "All stays",
+    "placeInRegion": "{area}, {region}",
+    "title": "Chalets and apartments for rent in {place}",
+    "subtitle": "{count, plural, one {# stay} other {# stays}} available to book by the night in {place}.",
+    "empty": "No stays in {place} right now",
+    "more": "More destinations",
+    "meta": {
+      "title": "Chalets & apartments for rent in {place}",
+      "description": "Find chalets and apartments to rent by the night in {place} on Quick In.",
+      "descriptionWithPrice": "{count, plural, one {# chalet or apartment} other {# chalets and apartments}} for rent in {place}, from {price} per night. See photos, prices and dates on Quick In."
+    },
+    "faq": {
+      "heading": "Questions and answers",
+      "priceQ": "How much does a stay in {place} cost?",
+      "priceA": "Current stays start between {min} and {max} per night. The price can change with the season and on weekends.",
+      "priceOne": "Current stays start from {min} per night. The price can change with the season and on weekends.",
+      "guestsQ": "How many guests can stay in {place}?",
+      "guestsA": "It depends on the home. The largest one listed now takes up to {count, plural, one {# guest} other {# guests}}.",
+      "bookQ": "How do I book?",
+      "bookA": "Choose your dates and send a request. The host approves it, and then you pay to confirm your stay."
+    }
   }
 }

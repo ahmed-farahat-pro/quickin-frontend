@@ -8,7 +8,9 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: '*',
       allow: '/',
-      disallow: ['/ops/', '/api/', '/login', '/auth/', '/reservations'],
+      // Private pages are NOT listed: they carry noindex, and a crawler has to be
+      // allowed to open a page to see that.
+      disallow: ['/ops/', '/api/'],
     },
     sitemap: `${baseUrl}/sitemap.xml`,
   }

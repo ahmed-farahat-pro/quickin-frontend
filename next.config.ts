@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from 'next-intl/plugin'
+import { PHOTO_HOST } from './src/lib/photo-host'
 
 const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts')
 
@@ -24,7 +25,18 @@ const nextConfig: NextConfig = {
     ]
   },
   images: {
+    // Vercel bills per resized variant, so keep the set small: thumbnails and cards
+    // (256, 384), then phone, tablet and desktop. Blob photos never change under the
+    // same URL, so a variant is kept for the 31-day maximum.
+    imageSizes: [256, 384],
+    deviceSizes: [640, 828, 1200, 1920],
+    minimumCacheTTL: 2678400,
     remotePatterns: [
+      {
+        protocol: 'https',
+        hostname: PHOTO_HOST,
+        pathname: '/listings/**',
+      },
       {
         protocol: 'https',
         hostname: 'images.unsplash.com',

@@ -1,63 +1,48 @@
 import { MetadataRoute } from 'next'
 import { backendFetchPublic } from '@/lib/backend'
 import type { Listing } from '@/lib/types'
-import { getBaseUrl } from '@/lib/utils'
+import { absoluteUrl, fetchDestinations } from '@/lib/seo'
+import { indexableAreas, localizedAlternates, SEO_LOCALES, type RegionNode, type SeoLocale } from '@/lib/seo-core'
 
 // The sitemap reads the SAME source the browse page does — /api/local/listings
 // already filters to is_published + approval_status='approved', so an unapproved
-// or unpublished listing can never leak into the sitemap. It used to read the
-// retired Supabase project and emit /listings/:id, which the proxy 308s to
-// /explore with the id dropped; the canonical listing URL is /explore/:id.
+// or unpublished listing can never leak into the sitemap.
+//
+// Every URL carries its locale prefix. An unprefixed one answers with a redirect,
+// and Google does not index a redirect.
 export const revalidate = 3600
 
-export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = getBaseUrl()
-  const currentDate = new Date()
-
-  const sitemapEntries: MetadataRoute.Sitemap = [
-    {
-      url: baseUrl,
-      lastModified: currentDate,
-      changeFrequency: 'daily',
-      priority: 1,
-    },
-    {
-      url: `${baseUrl}/explore`,
-      lastModified: currentDate,
-      changeFrequency: 'daily',
-      priority: 0.9,
-    },
-    {
-      url: `${baseUrl}/links`,
-      lastModified: currentDate,
-      changeFrequency: 'monthly',
-      priority: 0.6,
-    },
-    {
-      url: `${baseUrl}/signup`,
-      lastModified: currentDate,
-      changeFrequency: 'monthly',
-      priority: 0.5,
-    },
-  ]
-
-  // A sitemap that throws fails the whole route, so a database hiccup must
-  // degrade to the static pages above rather than 500.
-  try {
-    const listings = await backendFetchPublic<Listing[]>('/api/local/listings', [])
-    for (const listing of listings) {
-      sitemapEntries.push({
-        url: `${baseUrl}/explore/${listing.id}`,
-        lastModified: listing.created_at
-          ? new Date(listing.created_at)
-          : currentDate,
-        changeFrequency: 'daily',
-        priority: 0.9,
-      })
+/** One entry per language the page is written in, each listing its translations. */
+function entries(path: string, available: readonly SeoLocale[] = SEO_LOCALES, lastModified?: Date): MetadataRoute.Sitemap {
+  return available.map((locale) => {
+    const { canonical, languages } = localizedAlternates(path, locale, available)
+    return {
+      url: absoluteUrl(canonical),
+      ...(lastModified ? { lastModified } : {}),
+      ...(languages
+        ? { alternates: { languages: Object.fromEntries(Object.entries(languages).map(([l, p]) => [l, absoluteUrl(p)])) } }
+        : {}),
     }
-  } catch (error) {
-    console.error('sitemap: could not read listings —', error)
-  }
+  })
+}
 
-  return sitemapEntries
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  // A sitemap that throws fails the whole route, so a backend hiccup must degrade
+  // to the static pages rather than 500.
+  const [listings, regions] = await Promise.all([
+    backendFetchPublic<Listing[]>('/api/local/listings', []),
+    fetchDestinations().catch((err): RegionNode[] => {
+      console.error('sitemap: could not read destinations —', err)
+      return []
+    }),
+  ])
+
+  return [
+    ...['/explore', '/host', '/links', '/signup'].flatMap((p) => entries(p)),
+    ...indexableAreas(regions).flatMap((a) => entries(a.path)),
+    ...listings.flatMap((l) =>
+      entries(`/explore/${l.id}`, SEO_LOCALES, l.created_at ? new Date(l.created_at) : undefined)),
+    ...entries('/terms', ['en', 'ar']),
+    ...['/about', '/contact', '/privacy'].flatMap((p) => entries(p, ['en'])),
+  ]
 }

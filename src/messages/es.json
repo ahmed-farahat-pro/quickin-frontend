@@ -1365,10 +1365,9 @@
   },
   "explorePage": {
     "meta": {
-      "title": "Explora alojamientos boutique",
-      "description": "Explora una colección cuidada de casas seleccionadas a mano — desde villas junto al lago hasta refugios en el desierto. Busca por ubicación, fechas y huéspedes.",
-      "ogTitle": "Explora alojamientos boutique | Quick In",
-      "ogDescription": "Explora una colección cuidada de casas seleccionadas a mano — desde villas junto al lago hasta refugios en el desierto."
+      "title": "Chalets y apartamentos en alquiler en Egipto",
+      "description": "Alquila por noche chalets, apartamentos y estudios en la Costa Norte, Ain Sokhna, Nuevo Cairo y más. Busca por lugar, fechas y huéspedes.",
+      "ogTitle": "Chalets y apartamentos en alquiler en Egipto | Quick In"
     },
     "logoAlt": "Quick In",
     "nav": {
@@ -1390,8 +1389,8 @@
       "contact": "Contacto"
     },
     "hero": {
-      "title": "Encuentra tu próximo alojamiento boutique",
-      "subtitle": "Una colección cuidada de casas seleccionadas a mano — desde villas junto al lago hasta refugios en el desierto.",
+      "title": "Chalets y apartamentos en alquiler en Egipto",
+      "subtitle": "Casas de vacaciones por noche en la Costa Norte, Ain Sokhna, Nuevo Cairo y más.",
       "badge": "Alojamientos boutique seleccionados"
     },
     "search": {
@@ -1451,7 +1450,8 @@
         "privacy": "Privacidad",
         "sitemap": "Mapa del sitio"
       },
-      "whatsapp": "Chatear por WhatsApp"
+      "whatsapp": "Chatear por WhatsApp",
+      "destinations": "Destinos"
     },
     "notFound": {
       "title": "Este alojamiento se te escapó",
@@ -1482,8 +1482,10 @@
     "meta": {
       "notFoundTitle": "Alojamiento no encontrado",
       "notFoundDescription": "No se encontró este alojamiento con encanto. Explora otras casas seleccionadas en Quick In.",
-      "descriptionWithPlace": "Un alojamiento con encanto en {place} desde {price} / noche en Quick In.",
-      "description": "Un alojamiento con encanto desde {price} / noche en Quick In."
+      "descriptionWithPlace": "{type} en alquiler en {place} desde {price} por noche.",
+      "description": "{type} en alquiler desde {price} por noche en Quick In.",
+      "seoTitle": "{title} – {type}{beds, plural, =0 {} one { de # dormitorio} other { de # dormitorios}} en {place}",
+      "stay": "Alojamiento"
     },
     "backToExplore": "Volver a Explorar",
     "photoAlt": "{title} foto {index}",
@@ -1590,7 +1592,9 @@
       "step3": "¡Haz las maletas y disfruta del viaje!",
       "viewBookings": "Ver mis reservas",
       "done": "Listo"
-    }
+    },
+    "allStays": "Todos los alojamientos",
+    "moreInRegion": "Más alojamientos en {region}"
   },
   "listingComments": {
     "title": "Preguntas y comentarios",
@@ -2092,7 +2096,9 @@
   "hostPage": {
     "meta": {
       "title": "Panel de anfitrión — Quick In",
-      "description": "Gestiona tus anuncios de Quick In y responde a las solicitudes de reserva."
+      "description": "Gestiona tus anuncios de Quick In y responde a las solicitudes de reserva.",
+      "publicTitle": "Publica tu propiedad para alquiler vacacional en Egipto",
+      "publicDescription": "Alquila tu chalet o apartamento en Quick In. Publica gratis, fija tu precio por noche y aprueba a cada huésped."
     },
     "backToExplore": "Volver a explorar",
     "perNight": "/ noche",
@@ -3249,5 +3255,28 @@
     "notice": "Estás reservando una habitación privada en una casa compartida, no el alojamiento entero.",
     "privateBathroomNote": "El baño es solo para ti.",
     "sharedBathroomNote": "El baño se comparte con otras personas de la casa."
+  },
+  "areaPage": {
+    "allStays": "Todos los alojamientos",
+    "placeInRegion": "{area}, {region}",
+    "title": "Chalets y apartamentos en alquiler en {place}",
+    "subtitle": "{count, plural, one {# alojamiento} other {# alojamientos}} para reservar por noche en {place}.",
+    "empty": "No hay alojamientos en {place} ahora mismo",
+    "more": "Otros destinos",
+    "meta": {
+      "title": "Chalets y apartamentos en alquiler en {place}",
+      "description": "Chalets y apartamentos en alquiler por noche en {place} en Quick In.",
+      "descriptionWithPrice": "{count, plural, one {# chalet o apartamento} other {# chalets y apartamentos}} en alquiler en {place}, desde {price} por noche. Mira fotos, precios y fechas en Quick In."
+    },
+    "faq": {
+      "heading": "Preguntas y respuestas",
+      "priceQ": "¿Cuánto cuesta alojarse en {place}?",
+      "priceA": "Los precios actuales empiezan entre {min} y {max} por noche según el alojamiento. Pueden cambiar según la temporada y el fin de semana.",
+      "priceOne": "Los precios actuales empiezan en {min} por noche. Pueden cambiar según la temporada y el fin de semana.",
+      "guestsQ": "¿Cuántos huéspedes pueden alojarse en {place}?",
+      "guestsA": "Depende del alojamiento. El más grande admite ahora hasta {count, plural, one {# huésped} other {# huéspedes}}.",
+      "bookQ": "¿Cómo reservo?",
+      "bookA": "Elige tus fechas y envía una solicitud. El anfitrión la aprueba y después pagas para confirmar tu estancia."
+    }
   }
 }

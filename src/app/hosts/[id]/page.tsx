@@ -11,7 +11,7 @@ import type {
 } from '@/lib/types'
 import { backendFetchOr } from '@/lib/backend'
 import { notFound } from 'next/navigation'
-import { getTranslations } from 'next-intl/server'
+import { getLocale, getTranslations } from 'next-intl/server'
 import { formatPrice } from '@/lib/utils'
 import { cardPrice } from '@/lib/card-price'
 
@@ -130,6 +130,7 @@ export default async function HostProfilePage({
   params: Promise<{ id: string }>
 }) {
   const { id } = await params
+  const locale = await getLocale()
   const t = await getTranslations('hostProfile')
   const data = await loadHostProfile(id)
   if (!data) notFound()
@@ -251,7 +252,7 @@ export default async function HostProfilePage({
               {listings.map((l) => (
                 <a
                   key={l.id}
-                  href={`/explore/${l.id}`}
+                  href={`/${locale}/explore/${l.id}`}
                   className="qk-hp-card"
                   style={{
                     display: 'block',

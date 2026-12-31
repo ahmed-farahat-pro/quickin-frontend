@@ -1100,7 +1100,7 @@ JavaScript to draw a placeholder defeats the point.
 
 Skip the boundary when there is no server wait to cover: client-component pages
 (`/messages`, `/login`, `/signup`, `/auth/*`) and pages that read no database
-(`/plan`, `/progress`) resolve instantly, so a skeleton there only flashes. Those
+(`/plan`) resolve instantly, so a skeleton there only flashes. Those
 screens fetch on mount instead, and own their loading state in-component.
 
 ## Develop
@@ -1528,6 +1528,29 @@ Exports carry guest and host emails, so every one is recorded in `staff_audit_lo
 as `analytics_export`. CSV is written with a UTF-8 BOM (so Excel reads Arabic
 correctly) and cells starting `=` `+` `-` `@` are prefixed to defuse spreadsheet
 formula injection.
+
+## SEO — one address per page and language
+
+`src/lib/seo-core.ts` holds the rules (pure, tested), `src/lib/seo.tsx` turns them into
+Next metadata. Use `pageMetadata()` for every public page:
+
+- **Canonicals carry the locale prefix.** `/explore` redirects to `/en/explore`, so a
+  canonical or sitemap URL without a prefix points Google at a redirect. Until this was
+  fixed, all 48 sitemap URLs did that and Arabic could not be indexed on its own.
+- **`available`** lists the languages a page is really written in. `/about`, `/contact` and
+  `/privacy` show the same text under every prefix, so English is canonical for all of them.
+- **`/stays/<region>[/<area>]`** are the pages for searches like "chalets for rent in Ain
+  Sokhna". They come from `/api/local/destinations`; one with fewer than
+  `AREA_MIN_LISTINGS` stays renders but is `noindex`. A backend failure throws, because an
+  empty tree would answer 404 and Google drops a page for that.
+- **Structured data** goes through `jsonLdString()`, which escapes `<`: hosts type the
+  titles. Coordinates must be passed through `approxLatLng()` first, and the street address
+  is never included.
+- **`/host`** is indexable signed out (the "list your property" pitch) and `noindex` signed in.
+- **Photos** use `ListingPhoto`. Only `PHOTO_HOST` goes through Vercel's image optimizer,
+  which bills per variant; `next.config.ts` keeps the size list short for that reason.
+
+`docs/seo/` holds dated measurements and how to repeat them.
 
 ## Testing
 

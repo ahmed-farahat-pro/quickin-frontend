@@ -15,31 +15,21 @@ import ExploreClient, { type DestinationRegion } from './explore-client'
 import AddListingFab from './add-listing-fab'
 import WhatsAppPicker, { WhatsAppGlyph } from '@/components/whatsapp-picker'
 import { SOCIAL_LINKS } from '@/lib/social'
+import { JsonLd, organizationJsonLd, pageMetadata } from '@/lib/seo'
+import { indexableAreas, placeLabel } from '@/lib/seo-core'
 import { IconBrandInstagram, IconBrandTiktok, IconBrandFacebook } from '@tabler/icons-react'
 
 export const dynamic = 'force-dynamic'
 
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations('explorePage')
-  return {
+  const [t, locale] = await Promise.all([getTranslations('explorePage'), getLocale()])
+  return pageMetadata({
+    path: '/explore',
+    locale,
     title: t('meta.title'),
     description: t('meta.description'),
-    alternates: { canonical: '/explore' },
-    openGraph: {
-      title: t('meta.ogTitle'),
-      description: t('meta.ogDescription'),
-      url: '/explore',
-      type: 'website',
-      siteName: 'Quick In',
-      images: [{ url: '/logo.png', width: 700, height: 454, alt: 'Quick In' }],
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title: t('meta.ogTitle'),
-      description: t('meta.ogDescription'),
-      images: ['/logo.png'],
-    },
-  }
+    socialTitle: t('meta.ogTitle'),
+  })
 }
 
 /** Initials for the header avatar — same rule as the mobile apps' `avatarInitials`:
@@ -114,6 +104,8 @@ export default async function ExplorePage({
     viewerChrome(),
   ])
   const { firstName, initials, avatarUrl, savedIds, isHost } = currentUser
+  // Plain links to the area pages: the rail above is buttons, which crawlers can't follow.
+  const areas = indexableAreas(destinations)
   // The avatar carries the greeting ("Hi, {name}") as its label so the crowded
   // header doesn't need a separate text link to /account.
   const accountLabel = firstName ? t('nav.greeting', { name: firstName }) : t('nav.account')
@@ -129,6 +121,7 @@ export default async function ExplorePage({
         flexDirection: 'column',
       }}
     >
+      <JsonLd data={organizationJsonLd()} />
       {/* Footer grid collapses from 4 cols → 2 → 1 as the viewport narrows so
           it never overflows on phones. Inline styles can't hold media queries. */}
       <style>{`
@@ -171,7 +164,7 @@ export default async function ExplorePage({
           }}
         >
           {/* Logo */}
-          <a href="/explore" style={{ display: 'inline-flex', alignItems: 'center' }}>
+          <a href={loc('/explore')} style={{ display: 'inline-flex', alignItems: 'center' }}>
             <img
               src="/logo.png"
               alt={t('logoAlt')}
@@ -211,14 +204,14 @@ export default async function ExplorePage({
               // A host is also a guest — this links to the hosting dashboard;
               // "Add listing" now lives in the floating action button (bottom-end).
               <a
-                href="/host"
+                href={loc('/host')}
                 style={{ color: COLORS.ink, textDecoration: 'none', fontWeight: 600 }}
               >
                 {t('nav.hosting')}
               </a>
             ) : (
               <a
-                href="/host"
+                href={loc('/host')}
                 style={{
                   color: COLORS.ink,
                   textDecoration: 'none',
@@ -259,7 +252,7 @@ export default async function ExplorePage({
             ) : (
               <>
                 <a
-                  href="/login"
+                  href={loc('/login')}
                   style={{
                     color: COLORS.ink,
                     textDecoration: 'none',
@@ -269,7 +262,7 @@ export default async function ExplorePage({
                   {t('nav.login')}
                 </a>
                 <a
-                  href="/signup"
+                  href={loc('/signup')}
                   style={{
                     color: '#fff',
                     background: COLORS.burgundy,
@@ -337,7 +330,7 @@ export default async function ExplorePage({
             maxWidth: 1200,
             margin: '0 auto',
             display: 'grid',
-            gridTemplateColumns: 'minmax(220px, 1.4fr) repeat(3, 1fr)',
+            gridTemplateColumns: `minmax(220px, 1.4fr) repeat(${areas.length ? 4 : 3}, 1fr)`,
             gap: 32,
           }}
         >
@@ -367,6 +360,15 @@ export default async function ExplorePage({
             </p>
           </div>
 
+          {areas.length > 0 && (
+            <FooterColumn
+              title={t('footer.destinations')}
+              links={areas.map((a) => ({
+                label: placeLabel(a.area ?? a.region, locale),
+                href: loc(a.path),
+              }))}
+            />
+          )}
           <FooterColumn
             title={t('footer.support.title')}
             links={[

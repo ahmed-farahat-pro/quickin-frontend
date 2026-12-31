@@ -10,6 +10,8 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: t('meta.title'),
     description: t('meta.description'),
+    // Our own roadmap: reachable by link, not something to rank.
+    robots: { index: false, follow: false },
   }
 }
 

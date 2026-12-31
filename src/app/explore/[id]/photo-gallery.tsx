@@ -6,6 +6,7 @@
 // escape) and touch-swipe navigation are supported.
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslations } from 'next-intl'
+import { ListingPhoto } from '@/components/listing-photo'
 
 const FALLBACK_IMG =
   'https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=1600&q=80'
@@ -120,15 +121,14 @@ export default function PhotoGallery({
           cursor: 'pointer',
         }}
       >
-        <GalleryImg
+        <ListingPhoto
           src={hero}
           alt={title}
-          style={{
-            width: '100%',
-            height: '100%',
-            objectFit: 'cover',
-            display: 'block',
-          }}
+          fill
+          sizes="(max-width: 1040px) 100vw, 1040px"
+          loading="eager"
+          fetchPriority="high"
+          style={{ objectFit: 'cover' }}
         />
         <button
           type="button"
@@ -167,8 +167,10 @@ export default function PhotoGallery({
           }}
         >
           {thumbs.map((url, i) => (
-            <GalleryImg
+            <ListingPhoto
               key={`${url}-${i}`}
+              width={132}
+              height={96}
               src={url}
               alt={t('photoAlt', { title, index: i + 2 })}
               loading="lazy"

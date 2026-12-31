@@ -15,6 +15,12 @@ import type { ListingCommentsResponse } from '@/lib/local/listing-comments-ui-co
 import ListingLocationMap from './listing-location-map-client'
 import WishlistButton from '../wishlist-button'
 import PhotoGallery from './photo-gallery'
+import { approxLatLng } from '@/lib/geo'
+import { cardPrice } from '@/lib/card-price'
+import { formatPrice } from '@/lib/utils'
+import { propertyTypeKey } from '@/lib/property-types'
+import { absoluteUrl, fetchDestinations, JsonLd, pageMetadata } from '@/lib/seo'
+import { areaPath, breadcrumbJsonLd, placeLabel, vacationRentalJsonLd } from '@/lib/seo-core'
 
 export const dynamic = 'force-dynamic'
 
@@ -35,32 +41,45 @@ export async function generateMetadata({
     }
   }
 
-  const place = [listing.location, listing.country].filter(Boolean).join(', ')
-  const description =
-    listing.description?.trim() ||
-    (place
-      ? t('meta.descriptionWithPlace', { place, price: listing.price_per_night })
-      : t('meta.description', { price: listing.price_per_night }))
-  const cover = listing.listing_images[0]?.url || '/logo.png'
+  const { place, type } = await describeListing(listing)
+  const locale = await getLocale()
+  const price = formatPrice(cardPrice(listing), listing.currency)
+  // Hosts often write the same short title on several units ("Chalet in Maraqia"),
+  // so the search title adds what the unit is and where.
+  const title = place
+    ? t('meta.seoTitle', { title: listing.title, type, beds: listing.bedrooms ?? 0, place })
+    : listing.title
+  const facts = place ? t('meta.descriptionWithPlace', { type, place, price }) : t('meta.description', { type, price })
+  const cover = listing.listing_images[0]?.url
+  return pageMetadata({
+    path: `/explore/${listing.id}`,
+    locale,
+    title,
+    description: `${facts} ${listing.description?.trim() ?? ''}`.trim().slice(0, 160),
+    socialTitle: `${listing.title} | Quick In`,
+    image: cover ? { url: cover, alt: listing.title } : undefined,
+  })
+}
 
+/** The listing's place and type, in the reader's language. The curated names, not
+ *  `location`: that is whatever the host or the map typed, often a full address. */
+async function describeListing(listing: Listing) {
+  const [locale, tTypes, regions] = await Promise.all([
+    getLocale(),
+    getTranslations('hostPage.create.propertyTypes'),
+    fetchDestinations().catch(() => []),
+  ])
+  const region = regions.find((r) => r.name === listing.region) ?? null
+  const area = region?.sub_areas.find((a) => a.id === listing.resort_id) ?? null
+  const regionName = region ? placeLabel(region, locale) : listing.region
+  const areaName = area ? placeLabel(area, locale) : listing.resort
+  const typeKey = propertyTypeKey(listing.property_type)
+  const tMeta = await getTranslations('listingPage')
   return {
-    title: listing.title,
-    description: description.slice(0, 160),
-    alternates: { canonical: `/explore/${listing.id}` },
-    openGraph: {
-      title: `${listing.title} | Quick In`,
-      description: description.slice(0, 200),
-      url: `/explore/${listing.id}`,
-      type: 'website',
-      siteName: 'Quick In',
-      images: [{ url: cover, alt: listing.title }],
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title: `${listing.title} | Quick In`,
-      description: description.slice(0, 200),
-      images: [cover],
-    },
+    region,
+    regionName,
+    place: [areaName, regionName].filter(Boolean).join(locale === 'ar' ? '، ' : ', '),
+    type: typeKey ? tTypes(typeKey) : tMeta('meta.stay'),
   }
 }
 
@@ -144,6 +163,32 @@ export default async function ListingDetailPage({
 
   const images = listing.listing_images
 
+  const locale = await getLocale()
+  const { region, regionName } = await describeListing(listing)
+  const pageUrl = absoluteUrl(`/${locale}/explore/${listing.id}`)
+  const regionHref = region && region.count > 0 && !region.custom ? `/${locale}${areaPath(region.slug)}` : null
+  const rental = vacationRentalJsonLd({
+    id: listing.id,
+    url: pageUrl,
+    title: listing.title,
+    description: listing.description,
+    country: listing.country,
+    region: listing.region,
+    locality: listing.resort ?? null,
+    approx: typeof listing.lat === 'number' && typeof listing.lng === 'number' ? approxLatLng(listing.lat, listing.lng) : null,
+    images: images.map((i) => i.url),
+    maxGuests: listing.max_guests,
+    bedrooms: listing.bedrooms,
+    beds: listing.beds,
+    bathrooms: listing.bathrooms,
+    isRoom: isRoomPropertyType(listing.property_type),
+    checkIn: listing.check_in_time || DEFAULT_CHECK_IN_TIME,
+    checkOut: listing.check_out_time || DEFAULT_CHECK_OUT_TIME,
+    amenities: listing.amenities ?? [],
+    rating: Number(avgRating ?? 0),
+    reviewCount: reviews.length,
+  })
+
   return (
     <main
       style={{
@@ -154,6 +199,14 @@ export default async function ListingDetailPage({
           '"DM Sans", ui-sans-serif, system-ui, -apple-system, sans-serif',
       }}
     >
+      {rental && <JsonLd data={rental} />}
+      <JsonLd
+        data={breadcrumbJsonLd([
+          { name: t('allStays'), url: absoluteUrl(`/${locale}/explore`) },
+          ...(regionHref ? [{ name: regionName ?? '', url: absoluteUrl(regionHref) }] : []),
+          { name: listing.title, url: pageUrl },
+        ])}
+      />
       {/* On phones the details + reserve panel stack into one column and the
           sticky panel becomes static. Inline styles can't hold media queries. */}
       <style>{`
@@ -173,7 +226,7 @@ export default async function ListingDetailPage({
       <div style={{ maxWidth: 1040, margin: '0 auto', padding: '28px 24px 72px' }}>
         {/* Back link */}
         <a
-          href="/explore"
+          href={`/${locale}/explore`}
           style={{
             display: 'inline-flex',
             alignItems: 'center',
@@ -188,6 +241,14 @@ export default async function ListingDetailPage({
           <span style={{ fontSize: 18, lineHeight: 1 }}>&larr;</span>
           {t('backToExplore')}
         </a>
+        {regionHref && (
+          <a
+            href={regionHref}
+            style={{ marginInlineStart: 18, fontSize: 14, fontWeight: 600, color: COLORS.muted }}
+          >
+            {t('moreInRegion', { region: regionName ?? '' })}
+          </a>
+        )}
 
         {/* Only the owner can be standing here looking at an unpublished listing —
             the backend 404s it for everyone else — so this needs no isOwner check
@@ -286,7 +347,7 @@ export default async function ListingDetailPage({
           {/* Host card — click through to the host's public profile (all their stays + reviews). */}
           {listing.host_name && (
             <a
-              href={`/hosts/${listing.host_id}`}
+              href={`/${locale}/hosts/${listing.host_id}`}
               className="qk-host-card"
               style={{
                 display: 'flex',
