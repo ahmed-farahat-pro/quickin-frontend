@@ -163,6 +163,8 @@ export interface CalendarDay {
   status: DayStatus
   /** The host's note on the block covering this day, when there is one. */
   note?: string | null
+  /** Host reads only: the connected calendar(s) closing this night, e.g. "Airbnb". */
+  synced_from?: string | null
 }
 
 export type StaffModule = (typeof STAFF_MODULES)[number]['key']

@@ -50,6 +50,8 @@ import {
   tapDay,
 } from '@/lib/local/calendar-selection-core'
 
+import { CalendarSync } from './calendar-sync'
+
 const COLORS = {
   burgundy: '#5B0F16',
   band: 'rgba(91,15,22,0.12)',
@@ -72,6 +74,8 @@ interface CalendarDay {
   source: PriceSource
   status: DayStatus
   note?: string | null
+  /** The connected calendar(s) closing this night, e.g. "Airbnb". */
+  synced_from?: string | null
 }
 
 interface CalendarPayload {
@@ -187,6 +191,12 @@ export function CalendarEditor({
       )
   )
   const loaded = useRef(loadedSet)
+  // Bumped when a calendar sync may have changed days we already hold.
+  const [reloads, setReloads] = useState(0)
+  const reload = useCallback(() => {
+    loaded.current.clear()
+    setReloads((n) => n + 1)
+  }, [])
 
   useEffect(() => {
     const want = Array.from({ length: visible + 1 }, (_, i) => page + i)
@@ -222,7 +232,7 @@ export function CalendarEditor({
         })
       }
     })()
-  }, [page, visible, today, listingId])
+  }, [page, visible, today, listingId, reloads])
 
   // ---- Selection -------------------------------------------------------------
 
@@ -362,6 +372,10 @@ export function CalendarEditor({
   const stats = useMemo(() => selectionStats(selectedDates, days), [selectedDates, days])
   const runs = useMemo(() => selectionRuns(selectedDates), [selectedDates])
   const span = useMemo(() => priceSpan(selectedDates, days), [selectedDates, days])
+  const syncedFrom = useMemo(
+    () => [...new Set(selectedDates.map((d) => days[d]?.synced_from).filter(Boolean))].join(', '),
+    [selectedDates, days]
+  )
 
   const save = useCallback(
     async (change: { price?: number | null; blocked?: boolean }) => {
@@ -386,11 +400,16 @@ export function CalendarEditor({
           for (const d of payload.calendar?.days ?? []) next[d.date] = d
           return next
         })
-        const skipped: { date: string }[] = payload.skipped ?? []
+        const skipped: { date: string; reason?: string }[] = payload.skipped ?? []
+        const synced = skipped.filter((s) => s.reason === 'synced').length
+        const booked = skipped.length - synced
         setNotice(
-          skipped.length > 0
-            ? t('savedWithSkips', { count: payload.updated ?? 0, skipped: skipped.length })
-            : t('saved', { count: payload.updated ?? 0 })
+          [
+            booked > 0
+              ? t('savedWithSkips', { count: payload.updated ?? 0, skipped: booked })
+              : t('saved', { count: payload.updated ?? 0 }),
+            synced > 0 ? t('sync.stillClosed', { count: synced }) : '',
+          ].filter(Boolean).join(' ')
         )
         clearSelection()
       } catch {
@@ -594,6 +613,8 @@ export function CalendarEditor({
           <p style={{ margin: '18px 0 0', fontSize: 12.5, color: COLORS.muted, lineHeight: 1.5 }}>
             {t('limits', { max: MAX_DATES_PER_REQUEST, months: MAX_MONTHS_AHEAD })}
           </p>
+
+          <CalendarSync listingId={listingId} onChanged={reload} />
         </div>
 
         {/* ---- Editor: side panel on a laptop, bottom sheet on a phone ---- */}
@@ -635,6 +656,12 @@ export function CalendarEditor({
                         ? t('currently', { amount: fmtMoney(span.min), currency })
                         : t('currentlyRange', { min: fmtMoney(span.min), max: fmtMoney(span.max), currency })}
                     </span>
+                  </>
+                )}
+                {syncedFrom && (
+                  <>
+                    <br />
+                    <span>{t('sync.closedBy', { name: syncedFrom })}</span>
                   </>
                 )}
               </p>
