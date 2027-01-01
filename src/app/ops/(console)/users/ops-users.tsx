@@ -9,6 +9,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { COLORS, SERIF } from '../../ops-theme'
+import { OpsExport } from '../ops-export'
 import { ClearFilters, EmptyRow, adminGet, controlStyle, fieldLabel, ghostBtn, numTd, pageStyle, panelStyle, td, th } from '../ops-ui'
 import {
   DEFAULT_USER_LIMIT,
@@ -179,6 +180,14 @@ export function OpsUsers({ initial }: { initial: { users: AdminUser[]; total: nu
               {USER_SORTS.map((s) => <option key={s} value={s}>{SORT_LABEL[s]}</option>)}
             </select>
           </label>
+        </div>
+
+        <div style={{ marginTop: 14 }}>
+          <OpsExport
+            section="users"
+            filters={{ q: search.trim(), status: filters.status, role: filters.role, sort: filters.sort }}
+            hint="Every user matching the filters above, not only this page. The dates are when they joined; leave them empty for all."
+          />
         </div>
 
         {/* ---- Table ---- */}

@@ -15,8 +15,9 @@ const FONT = '"DM Sans", ui-sans-serif, system-ui, -apple-system, sans-serif'
 const DISMISS_KEY = 'qk_app_bar_dismissed'
 
 // /links is the bio linktree: it already lists both stores as full rows, so the
-// bar would be the same two links stacked directly above them.
-const HIDDEN_PREFIXES = ['/links']
+// bar would be the same two links stacked directly above them. /l is the ad link, which
+// opens the app or its store by itself.
+const HIDDEN_PREFIXES = ['/links', '/l']
 
 interface AppLinks {
   ios: string | null

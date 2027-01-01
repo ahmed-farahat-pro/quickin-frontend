@@ -18,6 +18,7 @@ import {
   type HostBookingBucket,
   type HostBookingFilter,
 } from '@/lib/local/host-booking-filter-core'
+import { ListingLink } from './listing-link'
 import { PhoneCountryTag } from '@/components/features/phone/phone-country-tag'
 
 const C = {
@@ -30,6 +31,9 @@ const C = {
 
 interface HostBooking {
   id: string
+  listing_id?: string | null
+  /** The listing's cover photo; null when it has none. */
+  image?: string | null
   check_in: string
   check_out: string
   guests: number
@@ -401,9 +405,13 @@ export function HostReservations() {
             >
               <div style={{ minWidth: 0 }}>
                 <h3 style={{ margin: 0, fontSize: 16.5, fontWeight: 700, color: C.ink }}>
-                  {b.listing_title || b.title || t('listingFallback')}
+                  <ListingLink
+                    listingId={b.listing_id}
+                    image={b.image}
+                    title={b.listing_title || b.title || t('listingFallback')}
+                  />
                 </h3>
-                <p style={{ margin: '4px 0 0', fontSize: 14, color: C.muted }}>
+                <p style={{ margin: '8px 0 0', fontSize: 14, color: C.muted }}>
                   {b.guest_name || t('guestFallback')} · {t('guestsCount', { count: b.guests })}
                 </p>
                 <p style={{ margin: '8px 0 0', fontSize: 14, color: C.ink }}>

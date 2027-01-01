@@ -20,6 +20,7 @@ import {
   refundPercentOf,
   type EarningsRowState,
 } from '@/lib/local/host-earnings-core'
+import { ListingLink } from '../listing-link'
 import { FRAME_COLORS as C, EmptyPanel, PageFrame, Panel } from '@/components/layout/page-frame'
 
 export const dynamic = 'force-dynamic'
@@ -224,16 +225,13 @@ function EarningsRow({
         <div style={{ minWidth: 0, flex: '1 1 240px' }}>
           <p
             style={{
-              margin: '0 0 3px',
+              margin: '0 0 8px',
               fontSize: 16,
               fontWeight: 700,
               color: C.ink,
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-              whiteSpace: 'nowrap',
             }}
           >
-            {row.title}
+            <ListingLink listingId={row.listing_id} image={row.image} title={row.title} />
           </p>
           <p style={{ margin: 0, fontSize: 13.5, color: C.muted }}>
             {day(row.check_in)} → {day(row.check_out)}

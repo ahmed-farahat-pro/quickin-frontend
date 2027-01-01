@@ -3,7 +3,8 @@ import { defaultLocale, isLocale, type Locale } from '@/i18n/config'
 // '/ops' is the admin console: English-only, and its session gate redirects to
 // /ops/login. Locale-prefixing it would turn every one of those redirects into two
 // (/ops/login → /en/ops/login), doubling history entries on sign-out.
-const UNLOCALIZED_PREFIXES = ['/api', '/_next', '/ops']
+// '/.well-known' holds the app verification files: Apple and Google reject a redirect.
+const UNLOCALIZED_PREFIXES = ['/api', '/_next', '/ops', '/.well-known']
 // Crawler-facing files. A locale redirect on these hands Googlebot a URL that
 // isn't a route, so the sitemap and robots.txt must stay at the bare path.
 const UNLOCALIZED_EXACT = ['/favicon.ico', '/sitemap.xml', '/robots.txt']

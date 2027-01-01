@@ -2756,6 +2756,11 @@
     "androidSoon": "Android app — coming soon",
     "dismiss": "Dismiss"
   },
+  "openApp": {
+    "open": "Open in the app",
+    "getApp": "Get the app",
+    "website": "Continue on the website"
+  },
   "stayPass": {
     "meta": {
       "title": "Stay pass",

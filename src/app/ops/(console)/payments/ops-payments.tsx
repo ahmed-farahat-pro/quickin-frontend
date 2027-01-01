@@ -27,6 +27,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { QRCodeSVG } from 'qrcode.react'
 import { OpsSkeletonFields, OpsSkeletonQueueRows } from '../ops-skeleton'
 import { Empty } from '../ops-ui'
+import { OpsExport } from '../ops-export'
 import { MAX_QR_CHARS, bankConfigGap, qrPayload } from '@/lib/local/payment-config-core'
 import type { PaymentConfig } from '@/lib/local/payment-config-core'
 import { PhoneCountryTag } from '@/components/features/phone/phone-country-tag'
@@ -113,6 +114,10 @@ export interface OpsPaymentsInitial {
 export function OpsPayments({ initial }: { initial: OpsPaymentsInitial | null }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 22 }}>
+      <OpsExport
+        section="payments"
+        hint="One sheet each for transfers to review, disputes, refunds due and refunds sent. The dates are when each was submitted, disputed, cancelled or refunded; leave them empty for all. Bank details are left out."
+      />
       <InstapaySettings initial={initial?.config ?? null} />
       <BankSettings initial={initial?.config ?? null} />
       <FlashSettings initial={initial?.config ?? null} />

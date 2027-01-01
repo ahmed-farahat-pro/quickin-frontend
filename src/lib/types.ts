@@ -441,6 +441,9 @@ export interface HostEarnings {
 
 export interface HostEarningsRow {
   booking_id: string
+  /** Both absent on a backend that predates them. */
+  listing_id?: string | null
+  image?: string | null
   title: string
   check_in: string
   check_out: string

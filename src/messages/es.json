@@ -2756,6 +2756,11 @@
     "androidSoon": "App para Android — próximamente",
     "dismiss": "Cerrar"
   },
+  "openApp": {
+    "open": "Abrir en la app",
+    "getApp": "Descargar la app",
+    "website": "Continuar en el sitio web"
+  },
   "stayPass": {
     "meta": {
       "title": "Pase de estancia",

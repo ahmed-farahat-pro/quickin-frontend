@@ -9,8 +9,9 @@ import WhatsAppPicker from '@/components/whatsapp-picker'
 
 // Locale prefixes we strip before matching hidden routes. /links is the bio
 // linktree, which lists the WhatsApp chat as one of its rows — the floating
-// button would be the same link twice on one short page.
-const HIDDEN_PREFIXES = ['/ops', '/login', '/signup', '/links']
+// button would be the same link twice on one short page. /l is the ad link, which only
+// hands over to the app or its store.
+const HIDDEN_PREFIXES = ['/ops', '/login', '/signup', '/links', '/l']
 
 export default function WhatsAppFab() {
   const t = useTranslations('contact')

@@ -28,6 +28,7 @@ import Link from 'next/link'
 import { useOpsSession } from './ops-session'
 import { useLivePoll, agoLabel } from './use-live-stats'
 import { Empty, adminGetQuiet, money } from './ops-ui'
+import { OpsExport } from './ops-export'
 import { OverviewMetrics } from './overview-trend'
 import type { TrendPayload } from '@/lib/local/overview-trends-core'
 import { OpsSectionSkeleton } from './ops-skeleton'
@@ -943,6 +944,20 @@ export function OpsDashboard({
           >
             {sectionError}
           </p>
+        ) : null}
+
+        {section === 'bookings' || section === 'listings' ? (
+          <div style={{ marginBottom: 16 }}>
+            <OpsExport
+              key={section}
+              section={section}
+              hint={
+                section === 'bookings'
+                  ? 'Every booking, not only the newest 300 shown here. The dates are when the booking was made; leave them empty for all.'
+                  : 'Every listing, not only the newest 300 shown here. The dates are when the listing was created; leave them empty for all.'
+              }
+            />
+          </div>
         ) : null}
 
         {/* The section's own fetch, which runs AFTER this page has already arrived —
