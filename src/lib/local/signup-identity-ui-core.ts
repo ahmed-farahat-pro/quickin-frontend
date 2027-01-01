@@ -24,10 +24,9 @@ export const COMPLETE_ACCOUNT_PATH = '/complete-account'
 /** Where a rejected document is replaced (POST /api/local/verification). */
 export const ID_REUPLOAD_PATH = '/verify-id'
 
-/** Same bounds as quickin-backend id-change-core. */
-export const NATIONAL_ID_DIGITS = 14
-export const MIN_DOCUMENT_NUMBER_CHARS = 5
-export const MAX_DOCUMENT_NUMBER_CHARS = 24
+/** Same bound as quickin-backend id-change-core. Any format from any country is
+ *  accepted; the reviewer reads the number against the photo. */
+export const MAX_DOCUMENT_NUMBER_CHARS = 64
 
 /**
  * Budget for ONE compressed ID photo, in data-URL characters. Two of them ride in
@@ -81,6 +80,16 @@ export function isIdentityRejected(user: unknown): boolean {
   // Since 2026-12-02 a rejected ID blocks booking for every account, not only
   // post-cutover ones (profile-completion-core on the backend).
   return s.verification_status === 'rejected'
+}
+
+/**
+ * True while a new account waits for an admin to accept it (quickin-backend
+ * account-approval-core): it may browse, not book. An absent field — an older
+ * backend — reads as approved.
+ */
+export function isApprovalPending(user: unknown): boolean {
+  if (!user || typeof user !== 'object') return false
+  return (user as Record<string, unknown>).approval_status === 'pending'
 }
 
 /**
@@ -192,30 +201,22 @@ export function isIdentityGateExempt(pathname: string, locales: readonly string[
 /** Why a document number was refused — each code has a localized message. */
 export type DocumentNumberProblem =
   | 'required'
-  | 'nationalIdDigits'
-  | 'nationalIdLength'
-  | 'documentChars'
   | 'documentLength'
 
-/** Upper-cased, spaces and dashes removed — what the server stores. */
+/** Upper-cased, Arabic-Indic digits folded, spaces and dashes removed — what the
+ *  server stores. */
 export function canonicalDocumentNumber(v: unknown): string {
-  return String(v ?? '').toUpperCase().replace(/[\s-]+/g, '')
+  return String(v ?? '')
+    .replace(/[٠-٩۰-۹]/g, (d) => String((d.codePointAt(0) as number) & 0xf))
+    .toUpperCase()
+    .replace(/[\s-]+/g, '')
 }
 
 /** The same rule as the backend's `normalizeDocumentNumber`, as a problem code. */
-export function checkDocumentNumber(v: unknown, docType: unknown): DocumentNumberProblem | null {
+export function checkDocumentNumber(v: unknown): DocumentNumberProblem | null {
   const raw = canonicalDocumentNumber(v)
   if (!raw) return 'required'
-  if (String(docType ?? '') === 'national_id') {
-    if (!/^\d+$/.test(raw)) return 'nationalIdDigits'
-    if (raw.length !== NATIONAL_ID_DIGITS) return 'nationalIdLength'
-    return null
-  }
-  if (!/^[A-Z0-9]+$/.test(raw)) return 'documentChars'
-  if (raw.length < MIN_DOCUMENT_NUMBER_CHARS || raw.length > MAX_DOCUMENT_NUMBER_CHARS) {
-    return 'documentLength'
-  }
-  return null
+  return raw.length > MAX_DOCUMENT_NUMBER_CHARS ? 'documentLength' : null
 }
 
 /** The identity request-body fields the server can name in a 400's `fields`. */
@@ -239,6 +240,7 @@ export function identityFieldErrors(fields: unknown): Partial<Record<IdentityFie
 export type BookingIdentityBlock =
   | { kind: 'incomplete' }
   | { kind: 'profile' }
+  | { kind: 'pending' }
   | { kind: 'rejected'; message: string }
 
 /**
@@ -250,6 +252,7 @@ export function bookingIdentityBlock(httpStatus: number, body: unknown): Booking
   const b = body as Record<string, unknown>
   if (b.code === 'identity_incomplete') return { kind: 'incomplete' }
   if (b.code === 'profile_incomplete') return { kind: 'profile' }
+  if (b.code === 'account_pending') return { kind: 'pending' }
   if (b.code === 'identity_rejected') {
     return { kind: 'rejected', message: typeof b.error === 'string' ? b.error : '' }
   }

@@ -15,11 +15,13 @@ import type { PriceSource } from '@/lib/local/date-pricing-core'
 import { roundUpToStep } from '@/lib/local/commission-core'
 import { DateRangePicker } from '@/components/ui/date-range-picker'
 import { useMe } from '@/components/features/auth/identity-gate'
+import { ApprovalPendingNotice } from '@/components/features/auth/approval-pending-notice'
 import { IdentityRejectedNotice } from '@/components/features/auth/identity-rejected-notice'
 import {
   COMPLETE_ACCOUNT_PATH,
   COMPLETE_PROFILE_PATH,
   bookingIdentityBlock,
+  isApprovalPending,
   isIdentityRejected,
   readIdentityState,
 } from '@/lib/local/signup-identity-ui-core'
@@ -53,6 +55,7 @@ type Status =
   // was rejected. Each has its own way forward, so neither is a plain error.
   | { kind: 'identityIncomplete'; href: string; profile?: boolean }
   | { kind: 'identityRejected'; message: string }
+  | { kind: 'approvalPending' }
   | { kind: 'success'; nights: number; total: number }
 
 /** What `GET /api/local/listings/:id/quote` answers — the authoritative price for
@@ -107,6 +110,8 @@ export default function ReservePanel({
   // picks dates rather than after they press Reserve.
   const me = useMe()
   const idRejected = isIdentityRejected(me)
+  // A new account waits for an admin before its first booking.
+  const approvalPending = isApprovalPending(me)
   // A quote shown in the guest's currency is an estimate; the booking is
   // created and charged in the listing's own currency, so say which that is.
   const converted = isConverted(currency, displayCurrency)
@@ -266,6 +271,10 @@ export default function ReservePanel({
         setStatus({ kind: 'identityIncomplete', href: COMPLETE_PROFILE_PATH, profile: true })
         return
       }
+      if (block?.kind === 'pending') {
+        setStatus({ kind: 'approvalPending' })
+        return
+      }
       if (block?.kind === 'rejected') {
         setStatus({ kind: 'identityRejected', message: block.message })
         return
@@ -295,7 +304,7 @@ export default function ReservePanel({
   }
 
   const canReserve =
-    nights > 0 && guests >= 1 && status.kind !== 'loading' && !idRejected
+    nights > 0 && guests >= 1 && status.kind !== 'loading' && !idRejected && !approvalPending
 
   const guestSummary = [
     `${t('guestTypes.adults')} ${adults}`,
@@ -469,6 +478,10 @@ export default function ReservePanel({
           note={readIdentityState(me).verification_note}
           style={{ marginTop: 18 }}
         />
+      )}
+
+      {(approvalPending || status.kind === 'approvalPending') && !idRejected && (
+        <ApprovalPendingNotice style={{ marginTop: 18 }} />
       )}
 
       {roomNotice && status.kind !== 'success' && (

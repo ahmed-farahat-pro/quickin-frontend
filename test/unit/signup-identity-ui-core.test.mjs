@@ -10,6 +10,7 @@ import {
   bookingIdentityBlock,
   canonicalDocumentNumber,
   checkDocumentNumber,
+  isApprovalPending,
   identityFieldErrors,
   isIdentityGateExempt,
   isIdentityRejected,
@@ -89,27 +90,29 @@ describe('isIdentityGateExempt', () => {
 })
 
 describe('checkDocumentNumber', () => {
-  test('a national ID is exactly 14 digits', () => {
-    assert.equal(checkDocumentNumber('29001011234567', 'national_id'), null)
-    assert.equal(checkDocumentNumber('2900 1011 2345-67', 'national_id'), null)
-    assert.equal(checkDocumentNumber('2900101123456', 'national_id'), 'nationalIdLength')
-    assert.equal(checkDocumentNumber('29001011234A67', 'national_id'), 'nationalIdDigits')
+  test('a number from any country is accepted, whatever its format', () => {
+    for (const v of ['29001011234567', '2900 1011 2345-67', '1012345678', '12345678z', 'A12/456', 'A1']) {
+      assert.equal(checkDocumentNumber(v), null, v)
+    }
   })
 
-  test('other documents are 5–24 letters and digits', () => {
-    assert.equal(checkDocumentNumber('a1234567', 'passport'), null)
-    assert.equal(checkDocumentNumber('A12', 'passport'), 'documentLength')
-    assert.equal(checkDocumentNumber('A'.repeat(25), 'residence_permit'), 'documentLength')
-    assert.equal(checkDocumentNumber('A12/456', 'passport'), 'documentChars')
+  test('only an empty or absurdly long number is refused', () => {
+    for (const v of ['  ', '-', undefined]) assert.equal(checkDocumentNumber(v), 'required')
+    assert.equal(checkDocumentNumber('A'.repeat(64)), null)
+    assert.equal(checkDocumentNumber('A'.repeat(65)), 'documentLength')
+  })
+})
+
+describe('isApprovalPending', () => {
+  test('only an explicit pending holds the account', () => {
+    assert.equal(isApprovalPending({ approval_status: 'pending' }), true)
+    for (const u of [null, undefined, {}, { approval_status: 'approved' }, { approval_status: 'rejected' }]) {
+      assert.equal(isApprovalPending(u), false)
+    }
   })
 
-  test('empty is required', () => {
-    assert.equal(checkDocumentNumber('  ', 'passport'), 'required')
-    assert.equal(checkDocumentNumber(undefined, 'national_id'), 'required')
-  })
-
-  test('canonical form drops spaces and dashes and upper-cases', () => {
-    assert.equal(canonicalDocumentNumber(' a 12-3 '), 'A123')
+  test('a pending booking refusal is recognised by its code', () => {
+    assert.deepEqual(bookingIdentityBlock(403, { code: 'account_pending', error: 'x' }), { kind: 'pending' })
   })
 })
 

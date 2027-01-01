@@ -3115,14 +3115,13 @@
   },
   "signupIdentity": {
     "sectionTitle": "Téléphone et pièce d’identité",
-    "sectionHint": "Chaque compte Quick In est vérifié. Notre équipe examine votre document — vous pouvez continuer à explorer et réserver pendant la vérification.",
+    "sectionHint": "Chaque compte Quick In est vérifié. Notre équipe examine votre document — vous pouvez continuer à explorer pendant la vérification, et réserver une fois votre compte approuvé.",
     "fields": {
       "phone": "Numéro de téléphone",
       "phonePlaceholder": "010 1234 5678",
       "docType": "Type de document",
       "idNumber": "Numéro du document",
-      "idNumberPlaceholderNational": "Numéro national à 14 chiffres",
-      "idNumberPlaceholderOther": "Tel qu’imprimé sur votre document",
+      "idNumberPlaceholder": "Tel qu’imprimé sur votre document",
       "photos": "Photos de votre document",
       "idFront": "Recto",
       "idBack": "Verso"
@@ -3145,10 +3144,7 @@
       "docTypeRequired": "Veuillez choisir le document que vous envoyez.",
       "idNumber": {
         "required": "Veuillez saisir le numéro figurant sur votre document.",
-        "nationalIdDigits": "Un numéro national ne contient que des chiffres.",
-        "nationalIdLength": "Un numéro national comporte 14 chiffres.",
-        "documentChars": "Un numéro de document ne contient que des lettres et des chiffres.",
-        "documentLength": "Un numéro de document comporte entre 5 et 24 caractères."
+        "documentLength": "Un numéro de document comporte au maximum 64 caractères."
       },
       "frontRequired": "Veuillez ajouter une photo du recto.",
       "backRequired": "Veuillez ajouter une photo du verso.",
@@ -3167,6 +3163,10 @@
       "submitting": "Enregistrement…",
       "failed": "Impossible d’enregistrer vos informations. Veuillez réessayer.",
       "signOut": "Se déconnecter"
+    },
+    "pending": {
+      "title": "Votre compte est en attente d’approbation",
+      "body": "Vous pouvez continuer à explorer. Nous vous préviendrons dès que notre équipe aura approuvé votre compte ; vous pourrez alors réserver."
     },
     "rejected": {
       "title": "Votre pièce d’identité n’a pas été approuvée",

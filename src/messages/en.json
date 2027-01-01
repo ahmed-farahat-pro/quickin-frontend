@@ -3115,14 +3115,13 @@
   },
   "signupIdentity": {
     "sectionTitle": "Phone & ID",
-    "sectionHint": "Every Quick In account is verified. Our team reviews your document — you can keep exploring and booking while it is checked.",
+    "sectionHint": "Every Quick In account is verified. Our team reviews your document — you can keep exploring while it is checked, and book once your account is approved.",
     "fields": {
       "phone": "Phone number",
       "phonePlaceholder": "010 1234 5678",
       "docType": "Document type",
       "idNumber": "Document number",
-      "idNumberPlaceholderNational": "14-digit national ID number",
-      "idNumberPlaceholderOther": "As printed on your document",
+      "idNumberPlaceholder": "As printed on your document",
       "photos": "Photos of your document",
       "idFront": "Front",
       "idBack": "Back"
@@ -3145,10 +3144,7 @@
       "docTypeRequired": "Please choose which document you are uploading.",
       "idNumber": {
         "required": "Please enter the number on your document.",
-        "nationalIdDigits": "A national ID number is digits only.",
-        "nationalIdLength": "A national ID number is 14 digits.",
-        "documentChars": "A document number can only contain letters and numbers.",
-        "documentLength": "A document number is between 5 and 24 characters."
+        "documentLength": "A document number can be at most 64 characters."
       },
       "frontRequired": "Please add a photo of the front.",
       "backRequired": "Please add a photo of the back.",
@@ -3167,6 +3163,10 @@
       "submitting": "Saving…",
       "failed": "We couldn’t save your details. Please try again.",
       "signOut": "Sign out"
+    },
+    "pending": {
+      "title": "Your account is awaiting approval",
+      "body": "You can keep exploring. We’ll notify you as soon as our team approves your account, and then you can book."
     },
     "rejected": {
       "title": "Your ID was not approved",

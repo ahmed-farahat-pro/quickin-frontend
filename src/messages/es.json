@@ -3115,14 +3115,13 @@
   },
   "signupIdentity": {
     "sectionTitle": "Teléfono y documento",
-    "sectionHint": "Todas las cuentas de Quick In se verifican. Nuestro equipo revisa tu documento; puedes seguir explorando y reservando mientras tanto.",
+    "sectionHint": "Todas las cuentas de Quick In se verifican. Nuestro equipo revisa tu documento; puedes seguir explorando mientras tanto y reservar cuando se apruebe tu cuenta.",
     "fields": {
       "phone": "Número de teléfono",
       "phonePlaceholder": "010 1234 5678",
       "docType": "Tipo de documento",
       "idNumber": "Número del documento",
-      "idNumberPlaceholderNational": "Número nacional de 14 dígitos",
-      "idNumberPlaceholderOther": "Tal como aparece en tu documento",
+      "idNumberPlaceholder": "Tal como aparece en tu documento",
       "photos": "Fotos de tu documento",
       "idFront": "Anverso",
       "idBack": "Reverso"
@@ -3145,10 +3144,7 @@
       "docTypeRequired": "Elige qué documento estás subiendo.",
       "idNumber": {
         "required": "Introduce el número que aparece en tu documento.",
-        "nationalIdDigits": "Un número nacional solo contiene dígitos.",
-        "nationalIdLength": "Un número nacional tiene 14 dígitos.",
-        "documentChars": "Un número de documento solo puede contener letras y números.",
-        "documentLength": "Un número de documento tiene entre 5 y 24 caracteres."
+        "documentLength": "Un número de documento tiene como máximo 64 caracteres."
       },
       "frontRequired": "Añade una foto del anverso.",
       "backRequired": "Añade una foto del reverso.",
@@ -3167,6 +3163,10 @@
       "submitting": "Guardando…",
       "failed": "No pudimos guardar tus datos. Inténtalo de nuevo.",
       "signOut": "Cerrar sesión"
+    },
+    "pending": {
+      "title": "Tu cuenta está pendiente de aprobación",
+      "body": "Puedes seguir explorando. Te avisaremos en cuanto nuestro equipo apruebe tu cuenta y entonces podrás reservar."
     },
     "rejected": {
       "title": "Tu documento no fue aprobado",

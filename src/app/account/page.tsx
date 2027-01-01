@@ -12,8 +12,9 @@ import { AccountForms, BecomeHostButton } from './account-forms'
 import { AvatarPicker } from './avatar-picker'
 import { PayoutMethodCard } from './payout-method-card'
 import { PreferencesCard } from './preferences-card'
+import { ApprovalPendingNotice } from '@/components/features/auth/approval-pending-notice'
 import { IdentityRejectedNotice } from '@/components/features/auth/identity-rejected-notice'
-import { isIdentityRejected } from '@/lib/local/signup-identity-ui-core'
+import { isApprovalPending, isIdentityRejected } from '@/lib/local/signup-identity-ui-core'
 
 export const dynamic = 'force-dynamic'
 
@@ -232,6 +233,7 @@ export default async function AccountPage() {
         {/* Signed up under the identity requirement and the document was refused:
             bookings are blocked until a new one is uploaded, so say why, up top. */}
         {isIdentityRejected(user) && <IdentityRejectedNotice note={user.verification_note} />}
+        {isApprovalPending(user) && !isIdentityRejected(user) && <ApprovalPendingNotice />}
 
         {/* Unified account: one person, one login. Becoming a host is an
             admin-reviewed application, so this renders all four host_status

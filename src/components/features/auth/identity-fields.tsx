@@ -17,6 +17,7 @@ import { PhoneCountryInput } from './phone-country-input'
 import {
   MAX_SIGNUP_ID_PHOTO_CHARS,
   PHONE_TAKEN_MESSAGE,
+  MAX_DOCUMENT_NUMBER_CHARS,
   checkDocumentNumber,
   identityFieldErrors,
   type IdentityField,
@@ -81,7 +82,7 @@ export function useIdentityValidation() {
     if (!v.phone.trim()) e.phone = t('errors.phoneRequired')
     else if (!normalizePhone(v.phone)) e.phone = t('errors.phoneInvalid')
     if (!v.docType) e.doc_type = t('errors.docTypeRequired')
-    const num = checkDocumentNumber(v.idNumber, v.docType)
+    const num = checkDocumentNumber(v.idNumber)
     if (num) e.id_number = t(`errors.idNumber.${num}`)
     if (!v.idFront) e.id_front = t('errors.frontRequired')
     if (!v.idBack) e.id_back = t('errors.backRequired')
@@ -102,7 +103,7 @@ export function useIdentityValidation() {
     }
     if (raw.doc_type) e.doc_type = t('errors.docTypeRequired')
     if (raw.id_number) {
-      const num = checkDocumentNumber(v.idNumber, v.docType)
+      const num = checkDocumentNumber(v.idNumber)
       e.id_number = num ? t(`errors.idNumber.${num}`) : raw.id_number
     }
     if (raw.id_front) e.id_front = t('errors.frontRequired')
@@ -170,7 +171,6 @@ export function IdentityFields({ value, onChange, errors, onClearError, disabled
     }
   }
 
-  const nationalId = value.docType === 'national_id'
 
   return (
     <fieldset style={{ border: 'none', margin: 0, padding: 0, minWidth: 0 }}>
@@ -228,11 +228,11 @@ export function IdentityFields({ value, onChange, errors, onClearError, disabled
         <input
           id={`${idPrefix}-id-number`}
           type="text"
-          inputMode={nationalId ? 'numeric' : 'text'}
+          inputMode="text"
           autoComplete="off"
           autoCapitalize="characters"
           required
-          maxLength={40}
+          maxLength={MAX_DOCUMENT_NUMBER_CHARS}
           value={value.idNumber}
           disabled={disabled}
           onChange={(e) => {
@@ -241,7 +241,7 @@ export function IdentityFields({ value, onChange, errors, onClearError, disabled
           }}
           aria-invalid={errors.id_number ? true : undefined}
           aria-describedby={errors.id_number ? `${idPrefix}-id-number-error` : undefined}
-          placeholder={nationalId ? t('fields.idNumberPlaceholderNational') : t('fields.idNumberPlaceholderOther')}
+          placeholder={t('fields.idNumberPlaceholder')}
           dir="ltr"
           style={inputFor(Boolean(errors.id_number))}
         />
