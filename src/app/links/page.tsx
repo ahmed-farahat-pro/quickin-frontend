@@ -8,7 +8,8 @@
 // follows.
 //
 // Sources, none of them new: socials from @/lib/social, the WhatsApp lines from
-// @/lib/contact (via the picker), the site's own address from getBaseUrl(), and
+// @/lib/contact (via the picker), the office address and map pin from the same
+// file, the site's own address from getBaseUrl(), and
 // the two store links from the same /ops-managed rows the top app bar uses. Set
 // those in /ops → App links and the two app rows here light up on their own;
 // until then they render as "coming soon" rather than vanishing, because a linktree that
@@ -27,10 +28,11 @@ import {
   IconBrandGooglePlay,
   IconWorld,
   IconMail,
+  IconMapPin,
   IconChevronRight,
 } from '@tabler/icons-react'
 import { SOCIAL_LINKS, type SocialPlatform } from '@/lib/social'
-import { CONTACT_EMAIL, CONTACT_EMAIL_HREF } from '@/lib/contact'
+import { CONTACT_ADDRESS, CONTACT_EMAIL, CONTACT_EMAIL_HREF, CONTACT_MAP } from '@/lib/contact'
 import WhatsAppPicker from '@/components/whatsapp-picker'
 import { getBaseUrl } from '@/lib/utils'
 
@@ -73,11 +75,14 @@ function Row({
   icon,
   label,
   sub,
+  address,
   primary = false,
 }: {
   icon: React.ReactNode
   label: string
   sub?: string | null
+  /** The office address, printed in full in both languages instead of a one-line sub. */
+  address?: { en: string; ar: string }
   primary?: boolean
 } & (
   | { href: string; whatsappMessage?: never }
@@ -113,6 +118,12 @@ function Row({
                 order without disturbing the row's right alignment. Arabic subs
                 are unaffected: bdi auto-detects RTL for them. */}
             <bdi>{sub}</bdi>
+          </span>
+        ) : null}
+        {address ? (
+          <span className="mt-1.5 block text-[13px] leading-snug text-muted-foreground">
+            <span lang="en" dir="ltr" className="block">{address.en}</span>
+            <span lang="ar" dir="rtl" className="mt-1 block">{address.ar}</span>
           </span>
         ) : null}
       </span>
@@ -269,6 +280,13 @@ export default async function LinksPage() {
             icon={<IconMail {...iconProps} />}
             label={t('email')}
             sub={CONTACT_EMAIL}
+          />
+
+          <Row
+            href={CONTACT_MAP.placeUrl}
+            icon={<IconMapPin {...iconProps} />}
+            label={t('visit')}
+            address={CONTACT_ADDRESS}
           />
         </nav>
 

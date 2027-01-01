@@ -413,8 +413,8 @@ country length, and read back grouped in fours the way a bank prints it.
 ### `/links` — the bio linktree
 
 The single URL to put in the Instagram / TikTok / Facebook bios. It lists the web app,
-both mobile apps, the three social accounts, the WhatsApp line and the support inbox as
-tappable rows.
+both mobile apps, the three social accounts, the WhatsApp line, the support inbox and the
+office address (opens Google Maps) as tappable rows.
 
 It renders on the root layout alone — no navbar, no site footer. The global "Get the
 app" bar and the floating WhatsApp button both hide themselves here (each is already a
@@ -430,6 +430,7 @@ Where each row comes from — all existing sources, nothing duplicated:
 | Instagram / TikTok / Facebook | `src/lib/social.ts` (env-overridable, see Environment above)    |
 | WhatsApp             | `WhatsAppPicker` over `WHATSAPP_NUMBERS` in `src/lib/contact.ts`         |
 | Email us             | `CONTACT_EMAIL` / `CONTACT_EMAIL_HREF` in `src/lib/contact.ts`           |
+| Find us on Google Maps | `CONTACT_ADDRESS` / `CONTACT_MAP.placeUrl` in `src/lib/contact.ts`     |
 
 The two app rows render as a dashed **"coming soon"** row until the matching link is set in
 /ops — a linktree that silently drops the apps looks broken rather than early. Set them in
